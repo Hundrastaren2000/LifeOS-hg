@@ -534,7 +534,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var now=new Date();
     $('now').textContent=now.toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     var h=now.getHours();
-    $('greeting').textContent = h<5?'God natt':h<11?'God morgon':h<17?'God dag':h<22?'God kväll':'God natt';
+    $('greeting').textContent = (h<5?'God natt':h<11?'God morgon':h<17?'God dag':h<22?'God kväll':'God natt')+', TMR';
   }
   tick(); setInterval(tick,30000);
 
