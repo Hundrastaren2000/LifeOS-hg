@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Life OS</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap">
 <style>
 :root{
   --bg:#07060d; --panel:#120f1f; --panel2:#171227; --line:#241d38; --line2:#33294d;
@@ -88,7 +88,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .navrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--muted)}
 .navrow button{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:8px;padding:4px 12px;cursor:pointer;font:inherit}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.wd{border:1px solid var(--line);border-radius:14px;padding:12px 10px;min-height:clamp(180px,20vw,300px);overflow:hidden;background:rgba(255,255,255,.015);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.wd{border:1px solid var(--line);border-radius:14px;padding:12px 10px;min-height:clamp(120px,12vw,160px);overflow:hidden;background:rgba(255,255,255,.015);font-size:13px;display:flex;flex-direction:column;gap:6px}
 .wd b{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
 .wd.today{border-color:var(--accent);background:linear-gradient(180deg,rgba(139,92,246,.22),rgba(139,92,246,.04));box-shadow:0 0 24px rgba(139,92,246,.25)}
 .wd.today b{color:#fff}
@@ -125,6 +125,22 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .hot{position:absolute;font-size:11px;color:var(--text);background:rgba(18,15,31,.85);border:1px solid var(--line2);padding:5px 9px;border-radius:999px;white-space:nowrap}
 .hint{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
 @media (max-width:1100px){.bodycard{height:auto}.figure{min-height:380px}}
+
+/* HUD-detaljer */
+.greet h1,.brand b,.dhead h2{font-family:Orbitron,Inter,sans-serif;letter-spacing:.04em}
+.brand{order:-1;text-align:center;padding:6px 4px 18px}
+.brand .logo{font-size:26px;color:var(--accent);text-shadow:0 0 14px rgba(139,92,246,.7)}
+.brand b{display:block;font-size:15px;margin-top:4px}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.sidecard{order:99;margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.02);font-size:12px;color:var(--muted)}
+.wkpct{font-size:22px;font-weight:700;color:var(--text);margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.sidecard .bar{margin:6px 0}
+.quote{margin-top:8px;text-align:center;color:var(--text);font-size:12px;border-top:1px solid var(--line);padding-top:8px}
+.bstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.bstats b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.bstats span{font-size:11px;color:var(--muted)}
+.figure svg .ring{fill:none;stroke:rgba(196,181,253,.45);stroke-width:1;stroke-dasharray:2 4}
+@media (max-width:760px){.sidecard,.brand{display:none}}
 
 /* Body dialog */
 dialog{background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 0 60px rgba(139,92,246,.25)}
@@ -163,7 +179,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   </header>
 
   <div class="layout">
-    <nav class="side" id="side" aria-label="Meny"></nav>
+    <nav class="side" id="side" aria-label="Meny"><div class="brand"><div class="logo">▲</div><b>Life OS</b><small>Planera. Följ. Nå målen.</small></div><div class="sidecard"><small>Denna vecka</small><div class="wkpct" id="wk-pct">—</div><div class="bar"><i id="wk-bar" style="width:0%"></i></div><div id="wk-sub"></div><div class="quote">Ett steg i taget.</div></div></nav>
 
     <div class="right" id="right">
       <div id="overview">
@@ -203,6 +219,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         <span class="hot" style="bottom:4%;right:4%">Vikt</span>
         <svg viewBox="0 0 200 420" aria-hidden="true"></svg>
       </div>
+      <div class="bstats"><div><b id="bs-kg">—</b><span>Vikt</span></div><div><b id="bs-kcal">—</b><span>Kcal idag</span></div><div><b id="bs-steps">—</b><span>Steg senast</span></div></div>
       <div class="hint">Tryck på figuren för att registrera kost, träning, Apple Hälsa och vikt</div>
     </aside>
   </div>
@@ -256,8 +273,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         <input type="number" step="0.1" id="b-kg" placeholder="Vikt kg" aria-label="Vikt i kilo">
         <button class="btn" id="b-vk-add" type="button">Spara</button>
       </div>
-      <div class="row"><span>Senaste vikt</span><span id="b-vk-latest">—</span></div>
-      <div id="b-vk-list"></div>
+      <div class="row"><span>Senaste vikt</span><span id="b-vk-latest">—</span></div>      <div id="b-vk-list"></div>
     </div>
   </div>
 </dialog>
@@ -290,7 +306,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[]});
   var BODY=store.get('lifeos-body',{log:[]});
   var cur=null, calMode='week', cursor=new Date(today);
-
   function save(k){
     var v = k==='fin' ? FIN : (k==='body' ? BODY : DATA[k]);
     store.set('lifeos-'+k, v);
@@ -519,9 +534,27 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     bodyList('b-vk-list','kg', function(e){ return e.kg+' kg' });
     var w=BODY.log.filter(function(e){return e.kg!==undefined&&e.kg!==''}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})[0];
     $('b-vk-latest').textContent = w ? w.kg+' kg ('+shortDate(w.d)+')' : '—';
+    var lw=BODY.log.filter(function(e){return e.kg!==undefined&&e.kg!==''}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})[0];
+    $('bs-kg').textContent = lw ? lw.kg+' kg' : '—';
+    var tk=BODY.log.filter(function(e){return e.d===TODAY && e.kcal!==undefined && e.kcal!==''});
+    $('bs-kcal').textContent = tk.length ? tk.reduce(function(s,e){return s+(+e.kcal||0)},0) : '—';
+    var sp=BODY.log.filter(function(e){return e.steps!==undefined&&e.steps!==''}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})[0];
+    $('bs-steps').textContent = sp ? (+sp.steps).toLocaleString('sv-SE') : '—';
+  }
+
+  function renderSide(){
+    var s=startOfWeek(today), e=new Date(s); e.setDate(s.getDate()+6);
+    var a=key(s), b=key(e);
+    var items=allDated().filter(function(x){return x.d>=a && x.d<=b});
+    var done=items.filter(function(x){return x.done}).length;
+    var pct=items.length?Math.round(done/items.length*100):0;
+    $('wk-pct').textContent=items.length?pct+' %':'—';
+    $('wk-bar').style.width=pct+'%';
+    $('wk-sub').textContent=items.length?done+' av '+items.length+' klara':'Sätt datum på poster för statistik';
   }
 
   function renderAll(){
+    renderSide();
     renderTiles();
     LISTS.forEach(function(id){ renderList(id) });
     renderCal();
@@ -598,13 +631,24 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     });
   });
 
-  // Body figure: solid translucent silhouette with a soft glow
+  // Kroppsfigur: solid silhouette med dashade ringar (tvärsnitt) och glödande plattform
   (function drawBody(){
     var svg=document.querySelector('.figure svg'); if(!svg) return;
+    var rings='';
+    [64,96,128,160,192,224,256,288,320,352,384].forEach(function(y){
+      var rx = y<120?30 : y<200?44 : y<260?40 : y<340?28 : 24;
+      rings+='<ellipse class="ring" cx="100" cy="'+y+'" rx="'+rx+'" ry="5"/>';
+    });
     svg.innerHTML=
-      '<ellipse class="plate" cx="100" cy="408" rx="92" ry="12"/>'+
-      '<path class="fill" d="M100 4 C84 4 74 16 74 32 C74 48 84 60 100 60 C116 60 126 48 126 32 C126 16 116 4 100 4 Z"/>'+
-      '<path class="fill" d="M90 62 H110 V78 Q110 84 116 88 L140 100 Q150 106 150 120 L152 190 Q152 200 144 202 L138 204 L140 280 L132 282 L128 220 L126 230 L120 396 Q120 406 108 406 H102 L100 260 L98 406 H92 Q80 406 80 396 L74 230 L72 220 L68 282 L60 280 L62 204 L56 202 Q48 200 48 190 L50 120 Q50 106 60 100 L84 88 Q90 84 90 78 Z"/>';
+      '<ellipse class="plate" cx="100" cy="404" rx="92" ry="13"/>'+
+      '<ellipse cx="100" cy="404" rx="62" ry="7" fill="none" stroke="rgba(196,181,253,.35)" stroke-dasharray="3 5"/>'+
+      '<ellipse class="fill" cx="100" cy="38" rx="21" ry="27"/>'+
+      '<path class="fill" d="M92 60 H108 V80 H92 Z"/>'+
+      '<path class="fill" d="M70 80 Q100 70 130 80 L138 104 Q140 130 134 170 L128 200 Q100 210 72 200 L66 170 Q60 130 62 104 Z"/>'+
+      '<path class="fill" d="M68 84 Q50 92 46 130 L38 196 Q36 208 46 210 Q55 210 57 200 L66 140 L66 110 Z"/>'+
+      '<path class="fill" d="M132 84 Q150 92 154 130 L162 196 Q164 208 154 210 Q145 210 143 200 L134 140 L134 110 Z"/>'+
+      '<path class="fill" d="M72 198 L128 198 L134 250 L140 330 L142 378 Q143 396 128 398 Q116 398 114 384 L110 300 L100 262 L90 300 L86 384 Q84 398 72 398 Q57 396 58 378 L60 330 L66 250 Z"/>'+
+      '<g class="rings">'+rings+'</g>';
   })();
 
   renderAll();
