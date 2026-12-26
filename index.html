@@ -141,7 +141,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .bstats span{font-size:11px;color:var(--muted)}
 .figure svg .ring{fill:none;stroke:rgba(196,181,253,.45);stroke-width:1;stroke-dasharray:2 4}
 @media (max-width:760px){.sidecard,.brand{display:none}}
-.namein{width:150px;flex:0 0 150px;padding:6px 10px;font-size:12px}
+.uname{font-weight:700;font-size:14px;color:var(--text);margin-top:8px}
+.uname:empty{display:none}
 html{transition:background-color .6s}
 html.sunny{--bg:#150f29;--panel:#1f1838;--panel2:#241c43;--line:#33285a;--line2:#4a3c7a}
 html.sunny body{background:radial-gradient(900px 500px at 90% -10%,rgba(167,139,250,.32),transparent 60%),radial-gradient(700px 500px at -5% 100%,rgba(139,92,246,.18),transparent 60%),var(--bg)}
@@ -192,11 +193,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 <div class="wrap">
   <header>
     <div class="greet"><small id="greeting">Välkommen</small><h1>Life OS</h1></div>
-    <div class="status"><input type="text" id="nameIn" class="namein" placeholder="Ditt namn" aria-label="Ditt namn"><span class="dot"></span><span id="now">—</span><span id="wx"></span><span class="chip">Sparas i din webbläsare</span></div>
+    <div class="status"><span class="dot"></span><span id="now">—</span><span id="wx"></span><span class="chip">Sparas i din webbläsare</span></div>
   </header>
 
   <div class="layout">
-    <nav class="side" id="side" aria-label="Meny"><div class="brand"><div class="logo">▲</div><b>Life OS</b><small>Planera. Följ. Nå målen.</small></div><div class="sidecard"><small>Denna vecka</small><div class="wkpct" id="wk-pct">—</div><div class="bar"><i id="wk-bar" style="width:0%"></i></div><div id="wk-sub"></div><div class="quote">Ett steg i taget.</div></div></nav>
+    <nav class="side" id="side" aria-label="Meny"><div class="brand"><div class="logo">▲</div><b>Life OS</b><small>Planera. Följ. Nå målen.</small><div class="uname" id="sideName"></div></div><div class="sidecard"><small>Denna vecka</small><div class="wkpct" id="wk-pct">—</div><div class="bar"><i id="wk-bar" style="width:0%"></i></div><div id="wk-sub"></div><div class="quote">Ett steg i taget.</div></div></nav>
 
     <div class="right" id="right">
       <div id="overview">
@@ -296,6 +297,14 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   </div>
 </dialog>
 
+<dialog id="setdlg" aria-labelledby="setTitle">
+  <div class="dhead"><h2 id="setTitle">Inställningar</h2><button class="ghost" id="setClose" type="button">Stäng</button></div>
+  <div class="dbody">
+    <div class="field"><input type="text" id="setName" placeholder="Ditt namn" aria-label="Ditt namn" style="max-width:none;flex:1"><button class="btn" id="setSave" type="button">Spara</button></div>
+    <div class="note">Namnet visas i vänstermenyn. Det sparas bara i din webbläsare.</div>
+  </div>
+</dialog>
+
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -317,7 +326,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   var LISTS=['kal','stu','job','dag','mal','soc','yr'];
   var TITLE={kal:'Kalender',stu:'Studier',job:'Jobb',dag:'2do',mal:'Mål',soc:'Socialt',yr:'Kommande viktiga datum',eko:'Ekonomi'};
-  var ICON={kal:'▦',stu:'✎',job:'▣',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉'};
+  var ICON={kal:'▦',stu:'✎',job:'▣',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
   var TILES=['kal','stu','job','dag','mal','soc','eko','yr'];
   var DATA={};
   LISTS.forEach(function(id){DATA[id]=store.get('lifeos-'+id,[])});
@@ -620,7 +629,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var h=now.getHours();
     var nm=store.get('lifeos-name','');
     var g = h<5 ? 'Natt' : h<7 ? 'Gryning' : h<11 ? 'Morgon' : h<17 ? 'Dag' : h<22 ? 'Kväll' : 'Natt';
-    $('greeting').textContent = g+(nm?', '+nm:'');
+    $('greeting').textContent = g;
+    $('sideName').textContent = nm;
   }
   tick(); setInterval(tick,30000);
   function setTheme(day, code){
@@ -640,19 +650,20 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     }, function(){}, {maximumAge:1800000, timeout:8000});
   }
   renderWeather();
-  $('nameIn').value=store.get('lifeos-name','');
-  $('nameIn').addEventListener('change',function(){ store.set('lifeos-name',this.value.trim()); tick(); });
+  function openSettings(){ $('setName').value=store.get('lifeos-name',''); if($('setdlg').showModal) $('setdlg').showModal(); else $('setdlg').setAttribute('open',''); }
+  $('setSave').addEventListener('click',function(){ store.set('lifeos-name',$('setName').value.trim()); tick(); $('setdlg').close(); });
+  $('setClose').addEventListener('click',function(){ $('setdlg').close(); });
 
   LISTS.forEach(buildCard);
 
-  var NAV=[{id:null,label:'Översikt'}].concat(TILES.map(function(id){return {id:id,label:TITLE[id]}})).concat([{id:'kropp',label:'Kropp'}]);
+  var NAV=[{id:null,label:'Översikt'}].concat(TILES.map(function(id){return {id:id,label:TITLE[id]}})).concat([{id:'kropp',label:'Kropp'},{id:'settings',label:'Inställningar'}]);
   var hub=$('hub');
   function openHub(){ if(hub.showModal) hub.showModal(); else hub.setAttribute('open',''); }
   NAV.forEach(function(n){
     var b=el('button','navbtn'); b.type='button'; b.setAttribute('data-nav', n.id===null?'':n.id);
     b.appendChild(el('span','ni', n.id===null?'⌂':ICON[n.id]));
     b.appendChild(el('span',null,n.label));
-    b.addEventListener('click',function(){ if(n.id==='kropp'){ openHub(); return; } showCard(n.id); });
+    b.addEventListener('click',function(){ if(n.id==='kropp'){ openHub(); return; } if(n.id==='settings'){ openSettings(); return; } showCard(n.id); });
     $('side').appendChild(b);
   });
 
