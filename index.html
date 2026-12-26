@@ -141,6 +141,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .bstats span{font-size:11px;color:var(--muted)}
 .figure svg .ring{fill:none;stroke:rgba(196,181,253,.45);stroke-width:1;stroke-dasharray:2 4}
 @media (max-width:760px){.sidecard,.brand{display:none}}
+.namein{width:150px;flex:0 0 150px;padding:6px 10px;font-size:12px}
 
 /* Body dialog */
 dialog{background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 0 60px rgba(139,92,246,.25)}
@@ -175,7 +176,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 <div class="wrap">
   <header>
     <div class="greet"><small id="greeting">Välkommen</small><h1>Life OS</h1></div>
-    <div class="status"><span class="dot"></span><span id="now">—</span><span class="chip">Sparas i din webbläsare</span></div>
+    <div class="status"><input type="text" id="nameIn" class="namein" placeholder="Ditt namn" aria-label="Ditt namn"><span class="dot"></span><span id="now">—</span><span class="chip">Sparas i din webbläsare</span></div>
   </header>
 
   <div class="layout">
@@ -567,9 +568,12 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var now=new Date();
     $('now').textContent=now.toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     var h=now.getHours();
-    $('greeting').textContent = (h<5?'God natt':h<11?'God morgon':h<17?'God dag':h<22?'God kväll':'God natt')+', TMR';
+    var nm=store.get('lifeos-name','');
+    $('greeting').textContent = (h<5?'God natt':h<11?'God morgon':h<17?'God dag':h<22?'God kväll':'God natt')+(nm?', '+nm:'');
   }
   tick(); setInterval(tick,30000);
+  $('nameIn').value=store.get('lifeos-name','');
+  $('nameIn').addEventListener('change',function(){ store.set('lifeos-name',this.value.trim()); tick(); });
 
   LISTS.forEach(buildCard);
 
