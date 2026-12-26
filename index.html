@@ -177,6 +177,18 @@ html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:
 .figure svg .orbit{fill:none;stroke:rgba(196,181,253,.55);stroke-width:1.2;stroke-dasharray:6 10;animation:flow 8s linear infinite}
 .figure svg .o2{animation-direction:reverse;animation-duration:11s}
 @keyframes flow{to{stroke-dashoffset:-160}}
+
+/* Bakgrund och genomskinliga rutor */
+html{background:var(--bg)}
+body,html.sunny body,html.night body{background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(640px 420px at 12% 18%,rgba(139,92,246,.24),transparent 70%),
+  radial-gradient(760px 520px at 88% 8%,rgba(109,40,217,.28),transparent 70%),
+  radial-gradient(900px 560px at 55% 115%,rgba(139,92,246,.2),transparent 70%),
+  var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 700 C300 500 500 900 800 650 S1200 400 1600 600' fill='none' stroke='%23a78bfa' stroke-opacity='.22' stroke-width='2'/%3E%3Cpath d='M0 790 C350 600 600 950 900 720 S1300 520 1600 700' fill='none' stroke='%23c4b5fd' stroke-opacity='.14' stroke-width='1.5'/%3E%3Cpath d='M0 260 C300 120 620 380 900 220 S1300 90 1600 260' fill='none' stroke='%238b5cf6' stroke-opacity='.12' stroke-width='1.2'/%3E%3C/svg%3E") center/cover no-repeat}
+.card,.cat,.bodycard,.sidecard{background:rgba(20,16,36,.42);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-color:rgba(196,181,253,.14)}
+dialog{background:rgba(23,18,39,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,246,.08),transparent 60%),var(--bg)}
 
 /* Body dialog */
