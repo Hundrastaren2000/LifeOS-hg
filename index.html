@@ -176,6 +176,8 @@ html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:
 .sp svg{height:100%;width:100%;display:block}
 .figure svg .orbit{fill:none;stroke:rgba(196,181,253,.55);stroke-width:1.2;stroke-dasharray:6 10;animation:flow 8s linear infinite}
 .figure svg .o2{animation-direction:reverse;animation-duration:11s}
+.figure svg .muscle{fill:rgba(196,181,253,.16);stroke:rgba(196,181,253,.4);stroke-width:1}
+.figure svg .line{fill:none;stroke:rgba(236,232,255,.45);stroke-width:1.2;stroke-linecap:round}
 @keyframes flow{to{stroke-dashoffset:-160}}
 
 /* Bakgrund och genomskinliga rutor */
@@ -747,25 +749,41 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     });
   });
 
-  // Kroppsfigur: solid silhouette med dashade ringar (tvärsnitt) och glödande plattform
+  // Kroppsfigur: muskulös siluett, streckade ringar (tvärsnitt) och rörliga banor
   (function drawBody(){
     var svg=document.querySelector('.figure svg'); if(!svg) return;
     var rings='';
     [64,96,128,160,192,224,256,288,320,352,384].forEach(function(y){
-      var rx = y<120?30 : y<200?44 : y<260?40 : y<340?28 : 24;
+      var rx = y<120?44 : y<200?52 : y<260?46 : y<340?34 : 28;
       rings+='<ellipse class="ring" cx="100" cy="'+y+'" rx="'+rx+'" ry="5"/>';
     });
+    var arm=
+      '<path class="fill" d="M50 84 Q30 96 30 128 Q30 150 34 170 L30 206 Q30 218 40 218 Q50 218 50 206 L52 172 Q58 140 62 118 Z"/>'+
+      '<ellipse class="muscle" cx="44" cy="130" rx="9" ry="16"/>';
+    var core=
+      '<ellipse class="fill" cx="100" cy="34" rx="19" ry="24"/>'+
+      '<path class="fill" d="M92 56 H108 L110 72 H90 Z"/>'+
+      '<path class="fill" d="M64 76 Q100 62 136 76 L152 96 Q158 110 150 128 L142 176 Q138 192 128 198 L72 198 Q62 192 58 176 L50 128 Q42 110 48 96 Z"/>'+
+      '<path class="fill" d="M72 196 L128 196 Q136 204 134 220 L138 300 L142 370 Q144 392 130 396 Q118 396 116 382 L112 290 L100 268 L88 290 L84 382 Q82 396 70 396 Q56 392 58 370 L62 300 L66 220 Q64 204 72 196 Z"/>';
+    var muscles=
+      '<path class="muscle" d="M70 110 Q100 124 130 110 L132 128 Q100 138 68 128 Z"/>'+
+      '<ellipse class="muscle" cx="84" cy="262" rx="14" ry="34"/>'+
+      '<ellipse class="muscle" cx="116" cy="262" rx="14" ry="34"/>'+
+      '<ellipse class="muscle" cx="80" cy="350" rx="9" ry="26"/>'+
+      '<ellipse class="muscle" cx="120" cy="350" rx="9" ry="26"/>';
+    var lines=
+      '<path class="line" d="M62 110 Q100 124 138 110"/>'+
+      '<path class="line" d="M100 130 V184"/>'+
+      '<path class="line" d="M88 146 H112"/>'+
+      '<path class="line" d="M88 164 H112"/>'+
+      '<path class="line" d="M90 182 H110"/>';
     svg.innerHTML=
       '<ellipse class="plate" cx="100" cy="404" rx="92" ry="13"/>'+
       '<ellipse cx="100" cy="404" rx="62" ry="7" fill="none" stroke="rgba(196,181,253,.35)" stroke-dasharray="3 5"/>'+
-      '<ellipse class="fill" cx="100" cy="38" rx="21" ry="27"/>'+
-      '<path class="fill" d="M92 60 H108 V80 H92 Z"/>'+
-      '<path class="fill" d="M70 80 Q100 70 130 80 L138 104 Q140 130 134 170 L128 200 Q100 210 72 200 L66 170 Q60 130 62 104 Z"/>'+
-      '<path class="fill" d="M68 84 Q50 92 46 130 L38 196 Q36 208 46 210 Q55 210 57 200 L66 140 L66 110 Z"/>'+
-      '<path class="fill" d="M132 84 Q150 92 154 130 L162 196 Q164 208 154 210 Q145 210 143 200 L134 140 L134 110 Z"/>'+
-      '<path class="fill" d="M72 198 L128 198 L134 250 L140 330 L142 378 Q143 396 128 398 Q116 398 114 384 L110 300 L100 262 L90 300 L86 384 Q84 398 72 398 Q57 396 58 378 L60 330 L66 250 Z"/>'+
-      '<ellipse class="orbit" cx="100" cy="150" rx="104" ry="22" transform="rotate(-8 100 150)"/>'+
-      '<ellipse class="orbit o2" cx="100" cy="250" rx="88" ry="18" transform="rotate(6 100 250)"/>'+
+      '<ellipse class="orbit" cx="100" cy="150" rx="110" ry="24" transform="rotate(-8 100 150)"/>'+
+      '<ellipse class="orbit o2" cx="100" cy="250" rx="92" ry="19" transform="rotate(6 100 250)"/>'+
+      core + arm + '<g transform="matrix(-1 0 0 1 200 0)">'+arm+'</g>'+
+      muscles + lines +
       '<g class="rings">'+rings+'</g>';
   })();
 
