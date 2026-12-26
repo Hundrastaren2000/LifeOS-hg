@@ -266,7 +266,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     </div>
 
     <aside class="card bodycard" id="bodyBtn" role="button" tabindex="0" aria-label="Öppna kropp: kost, träning, Apple Hälsa, vikt">
-      <div class="ch"><h3><span class="ico">◉</span>Kropp</h3><span class="chip">Tryck</span></div>
+      <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><span class="chip">Tryck</span></div>
       <div class="figure">
         <span class="hot" style="top:10%;left:4%">Kost</span>
         <span class="hot" style="top:34%;right:2%">Träning</span>
@@ -282,7 +282,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 </div>
 
 <dialog id="hub" aria-labelledby="hubTitle">
-  <div class="dhead"><h2 id="hubTitle">Kropp</h2><button class="ghost" id="hubClose" type="button" aria-label="Stäng">Stäng</button></div>
+  <div class="dhead"><h2 id="hubTitle">Kropp och hälsa</h2><button class="ghost" id="hubClose" type="button" aria-label="Stäng">Stäng</button></div>
   <div class="dbody">
     <div class="tiles body-tiles" role="tablist">
       <button class="tile" type="button" data-panel="kost" aria-pressed="true"><b>Kost</b><span>Kalorier och protein</span></button>
@@ -693,7 +693,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   LISTS.forEach(buildCard);
 
-  var NAV=[{id:null,label:'Översikt'}].concat(TILES.map(function(id){return {id:id,label:TITLE[id]}})).concat([{id:'kropp',label:'Kropp'},{id:'settings',label:'Inställningar'}]);
+  var NAV=[{id:null,label:'Översikt'}].concat(TILES.map(function(id){return {id:id,label:TITLE[id]}})).concat([{id:'kropp',label:'Kropp och hälsa'},{id:'settings',label:'Inställningar'}]);
   var hub=$('hub');
   function openHub(){ if(hub.showModal) hub.showModal(); else hub.setAttribute('open',''); }
   NAV.forEach(function(n){
