@@ -276,7 +276,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       </div>
       <div class="bgraph"><div><small>Vikt</small><div class="sp" id="bspark"></div></div><div><small>Kcal, senaste 7 dagarna</small><div class="sp" id="bbars"></div></div></div>
       <div class="bstats"><div><b id="bs-kg">—</b><span>Vikt</span></div><div><b id="bs-kcal">—</b><span>Kcal idag</span></div><div><b id="bs-steps">—</b><span>Steg senast</span></div></div>
-      <div class="hint">Tryck på figuren för att registrera kost, träning, Apple Hälsa och vikt</div>
+      <div class="hint">Dra i figuren för att snurra den. Tryck för att registrera kost, träning, Apple Hälsa och vikt</div>
     </aside>
   </div>
 </div>
@@ -741,7 +741,29 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     bodyAdd({d:$('b-vk-d').value, kg:kg}); $('b-kg').value='';
   });
 
-  $('bodyBtn').addEventListener('click',openHub);
+  // Snurra figuren: dra åt sidan, så vrider den sig. Den återgår långsamt till framsidan.
+  (function turnFigure(){
+    var box=document.querySelector('.figure'), svg=box && box.querySelector('svg'), card=$('bodyBtn');
+    if(!box || !svg) return;
+    var ang=0, down=false, lastX=0, moved=false;
+    function apply(){ var s=Math.max(0.3,Math.abs(Math.cos(ang))); svg.style.transform='scaleX('+s.toFixed(3)+')'; }
+    box.style.touchAction='none';
+    box.addEventListener('pointerdown',function(e){ down=true; moved=false; lastX=e.clientX; box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointermove',function(e){
+      if(!down) return;
+      var dx=e.clientX-lastX; lastX=e.clientX;
+      if(Math.abs(dx)>2) moved=true;
+      ang+=dx*0.012; apply();
+    });
+    box.addEventListener('pointerup',function(){ down=false; card.setAttribute('data-drag', moved?'1':'0'); });
+    box.addEventListener('pointercancel',function(){ down=false; });
+    (function ease(){ if(!down && Math.abs(ang)>0.001){ ang*=0.96; apply(); } requestAnimationFrame(ease); })();
+    apply();
+  })();
+  $('bodyBtn').addEventListener('click',function(){
+    if(this.getAttribute('data-drag')==='1'){ this.setAttribute('data-drag','0'); return; }
+    openHub();
+  });
   $('bodyBtn').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); openHub()}});
   $('hubClose').addEventListener('click',function(){ hub.close?hub.close():hub.removeAttribute('open') });
   document.querySelectorAll('.tile').forEach(function(t){
