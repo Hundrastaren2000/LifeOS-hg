@@ -176,7 +176,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 <div class="wrap">
   <header>
     <div class="greet"><small id="greeting">Välkommen</small><h1>Life OS</h1></div>
-    <div class="status"><input type="text" id="nameIn" class="namein" placeholder="Ditt namn" aria-label="Ditt namn"><span class="dot"></span><span id="now">—</span><span class="chip">Sparas i din webbläsare</span></div>
+    <div class="status"><input type="text" id="nameIn" class="namein" placeholder="Ditt namn" aria-label="Ditt namn"><span class="dot"></span><span id="now">—</span><span id="wx"></span><span class="chip">Sparas i din webbläsare</span></div>
   </header>
 
   <div class="layout">
@@ -569,10 +569,21 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('now').textContent=now.toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     var h=now.getHours();
     var nm=store.get('lifeos-name','');
-    var g = h<5 ? 'God natt' : h<7 ? 'God gryning' : h<11 ? 'God morgon' : h<17 ? 'God dag' : h<22 ? 'God kväll' : 'God natt';
+    var g = h<5 ? 'Natt' : h<7 ? 'Gryning' : h<11 ? 'Morgon' : h<17 ? 'Dag' : h<22 ? 'Kväll' : 'Natt';
     $('greeting').textContent = g+(nm?', '+nm:'');
   }
   tick(); setInterval(tick,30000);
+  function wxText(c){ return c===0?'Klart':c<=3?'Växlande moln':c<=48?'Dimma':c<=67?'Regn':c<=77?'Snö':c<=82?'Regnskurar':'Åska'; }
+  function renderWeather(){
+    if(!navigator.geolocation || !window.fetch) return;
+    navigator.geolocation.getCurrentPosition(function(p){
+      var url='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude.toFixed(3)+'&longitude='+p.coords.longitude.toFixed(3)+'&current=temperature_2m,weather_code';
+      fetch(url).then(function(r){return r.json()}).then(function(j){
+        var c=j.current; $('wx').textContent=' · '+Math.round(c.temperature_2m)+' °C, '+wxText(c.weather_code);
+      }).catch(function(){});
+    }, function(){}, {maximumAge:1800000, timeout:8000});
+  }
+  renderWeather();
   $('nameIn').value=store.get('lifeos-name','');
   $('nameIn').addEventListener('change',function(){ store.set('lifeos-name',this.value.trim()); tick(); });
 
