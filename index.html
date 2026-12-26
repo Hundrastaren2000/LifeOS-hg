@@ -569,7 +569,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('now').textContent=now.toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     var h=now.getHours();
     var nm=store.get('lifeos-name','');
-    $('greeting').textContent = (h<5?'God natt':h<11?'God morgon':h<17?'God dag':h<22?'God kväll':'God natt')+(nm?', '+nm:'');
+    var g = h<5 ? 'God natt' : h<7 ? 'God gryning' : h<11 ? 'God morgon' : h<17 ? 'God dag' : h<22 ? 'God kväll' : 'God natt';
+    $('greeting').textContent = g+(nm?', '+nm:'');
   }
   tick(); setInterval(tick,30000);
   $('nameIn').value=store.get('lifeos-name','');
