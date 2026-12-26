@@ -141,6 +141,27 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .bstats span{font-size:11px;color:var(--muted)}
 .figure svg .ring{fill:none;stroke:rgba(196,181,253,.45);stroke-width:1;stroke-dasharray:2 4}
 @media (max-width:760px){.sidecard,.brand{display:none}}
+
+/* Helskärm: allt ryms utan att sidan scrollar */
+@media (min-width:1100px) and (min-height:700px){
+  html,body{height:100%;overflow:hidden}
+  .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:16px 18px 14px;box-sizing:border-box}
+  header{margin-bottom:12px;flex:0 0 auto}
+  .layout{flex:1 1 0;min-height:0;height:auto}
+  .side{overflow:hidden}
+  .right{min-height:0;height:100%;grid-template-rows:auto minmax(0,1fr);overflow:hidden;align-content:stretch}
+  #overview{min-height:0;align-self:stretch}
+  .tiles{align-content:start}
+  .cat{aspect-ratio:auto;height:clamp(96px,24vh,170px)}
+  #right > .card{min-height:0;overflow:hidden}
+  #card-kal{display:flex;flex-direction:column;min-height:0}
+  #calBody{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  #calBody .week{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #calBody .wd{min-height:0}
+  .bodycard{height:auto;align-self:stretch;min-height:0}
+  .figure{min-height:0}
+  .figure svg{max-height:100%}
+}
 .uname{font-weight:700;font-size:14px;color:var(--text);margin-top:8px}
 .uname:empty{display:none}
 html{transition:background-color .6s}
