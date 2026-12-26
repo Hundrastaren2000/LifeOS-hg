@@ -142,6 +142,11 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .figure svg .ring{fill:none;stroke:rgba(196,181,253,.45);stroke-width:1;stroke-dasharray:2 4}
 @media (max-width:760px){.sidecard,.brand{display:none}}
 .namein{width:150px;flex:0 0 150px;padding:6px 10px;font-size:12px}
+html{transition:background-color .6s}
+html.sunny{--bg:#150f29;--panel:#1f1838;--panel2:#241c43;--line:#33285a;--line2:#4a3c7a}
+html.sunny body{background:radial-gradient(900px 500px at 90% -10%,rgba(167,139,250,.32),transparent 60%),radial-gradient(700px 500px at -5% 100%,rgba(139,92,246,.18),transparent 60%),var(--bg)}
+html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:#221b36}
+html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,246,.08),transparent 60%),var(--bg)}
 
 /* Body dialog */
 dialog{background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 0 60px rgba(139,92,246,.25)}
@@ -573,13 +578,19 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('greeting').textContent = g+(nm?', '+nm:'');
   }
   tick(); setInterval(tick,30000);
+  function setTheme(day, code){
+    var root=document.documentElement;
+    root.classList.toggle('night', !day);
+    root.classList.toggle('sunny', !!day && code!=null && code<=1);
+  }
   function wxText(c){ return c===0?'Klart':c<=3?'Växlande moln':c<=48?'Dimma':c<=67?'Regn':c<=77?'Snö':c<=82?'Regnskurar':'Åska'; }
   function renderWeather(){
+    var hh=new Date().getHours(); setTheme(hh>=7&&hh<20, null);
     if(!navigator.geolocation || !window.fetch) return;
     navigator.geolocation.getCurrentPosition(function(p){
-      var url='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude.toFixed(3)+'&longitude='+p.coords.longitude.toFixed(3)+'&current=temperature_2m,weather_code';
+      var url='https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude.toFixed(3)+'&longitude='+p.coords.longitude.toFixed(3)+'&current=temperature_2m,weather_code,is_day';
       fetch(url).then(function(r){return r.json()}).then(function(j){
-        var c=j.current; $('wx').textContent=' · '+Math.round(c.temperature_2m)+' °C, '+wxText(c.weather_code);
+        var c=j.current; setTheme(c.is_day===1, c.weather_code); $('wx').textContent=' · '+Math.round(c.temperature_2m)+' °C, '+wxText(c.weather_code);
       }).catch(function(){});
     }, function(){}, {maximumAge:1800000, timeout:8000});
   }
