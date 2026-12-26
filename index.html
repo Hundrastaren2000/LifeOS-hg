@@ -178,6 +178,8 @@ html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:
 .figure svg .o2{animation-direction:reverse;animation-duration:11s}
 .figure svg .muscle{fill:rgba(196,181,253,.16);stroke:rgba(196,181,253,.4);stroke-width:1}
 .figure svg .line{fill:none;stroke:rgba(236,232,255,.45);stroke-width:1.2;stroke-linecap:round}
+.figure svg .hl{fill:rgba(255,255,255,.14);stroke:none}
+.figure svg .shade{fill:rgba(20,8,40,.38);stroke:none}
 @keyframes flow{to{stroke-dashoffset:-160}}
 
 /* Bakgrund och genomskinliga rutor */
@@ -757,26 +759,51 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var rx = y<120?44 : y<200?52 : y<260?46 : y<340?34 : 28;
       rings+='<ellipse class="ring" cx="100" cy="'+y+'" rx="'+rx+'" ry="5"/>';
     });
+    // Arm (vänster, speglas för höger): deltoid, biceps, underarm, hand
     var arm=
-      '<path class="fill" d="M50 84 Q30 96 30 128 Q30 150 34 170 L30 206 Q30 218 40 218 Q50 218 50 206 L52 172 Q58 140 62 118 Z"/>'+
-      '<ellipse class="muscle" cx="44" cy="130" rx="9" ry="16"/>';
+      '<path class="fill" d="M50 92 Q30 96 28 120 L26 152 Q25 164 30 170 L28 204 Q27 218 36 220 Q46 220 46 206 L46 176 Q52 150 54 124 Q56 102 50 92 Z"/>'+
+      '<path class="muscle" d="M50 92 Q40 96 38 110 Q46 108 52 104 Z"/>'+
+      '<ellipse class="muscle" cx="38" cy="132" rx="8" ry="16"/>'+
+      '<ellipse class="muscle" cx="34" cy="192" rx="6" ry="14"/>'+
+      '<ellipse class="hl" cx="36" cy="122" rx="4" ry="8"/>'+
+      '<path class="shade" d="M52 130 Q56 150 50 176 L46 176 Q52 150 52 130 Z"/>'+
+      '<ellipse class="fill" cx="37" cy="228" rx="7" ry="9"/>';
+    // Bröstmuskel (vänster, speglas för höger)
+    var pec=
+      '<path class="muscle" d="M100 98 Q82 90 66 100 Q62 116 74 126 Q90 130 100 118 Z"/>'+
+      '<path class="hl" d="M80 100 Q72 102 70 106 Q78 104 84 103 Z"/>';
+    // Bål och ben
     var core=
-      '<ellipse class="fill" cx="100" cy="34" rx="19" ry="24"/>'+
-      '<path class="fill" d="M92 56 H108 L110 72 H90 Z"/>'+
-      '<path class="fill" d="M64 76 Q100 62 136 76 L152 96 Q158 110 150 128 L142 176 Q138 192 128 198 L72 198 Q62 192 58 176 L50 128 Q42 110 48 96 Z"/>'+
-      '<path class="fill" d="M72 196 L128 196 Q136 204 134 220 L138 300 L142 370 Q144 392 130 396 Q118 396 116 382 L112 290 L100 268 L88 290 L84 382 Q82 396 70 396 Q56 392 58 370 L62 300 L66 220 Q64 204 72 196 Z"/>';
-    var muscles=
-      '<path class="muscle" d="M70 110 Q100 124 130 110 L132 128 Q100 138 68 128 Z"/>'+
-      '<ellipse class="muscle" cx="84" cy="262" rx="14" ry="34"/>'+
-      '<ellipse class="muscle" cx="116" cy="262" rx="14" ry="34"/>'+
-      '<ellipse class="muscle" cx="80" cy="350" rx="9" ry="26"/>'+
-      '<ellipse class="muscle" cx="120" cy="350" rx="9" ry="26"/>';
+      '<ellipse class="fill" cx="100" cy="34" rx="18" ry="23"/>'+
+      '<path class="fill" d="M93 52 Q100 60 107 52 L110 72 H90 Z"/>'+
+      '<path class="fill" d="M90 66 Q100 58 110 66 L150 84 L138 96 H62 L50 84 Z"/>'+
+      '<path class="fill" d="M62 84 Q100 70 138 84 L150 100 Q156 112 150 130 L142 178 Q139 192 128 200 H72 Q61 192 58 178 L50 130 Q44 112 50 100 Z"/>'+
+      '<path class="fill" d="M72 196 L128 196 L132 214 L100 222 L68 214 Z"/>'+
+      '<path class="fill" d="M72 198 L100 202 L98 262 L96 314 Q98 340 94 370 Q92 396 82 398 Q72 396 70 370 Q66 340 66 314 L62 250 Q60 218 72 198 Z"/>';
+    var legs=
+      '<ellipse class="muscle" cx="80" cy="262" rx="14" ry="34"/>'+
+      '<ellipse class="muscle" cx="80" cy="362" rx="10" ry="26"/>'+
+      '<path class="shade" d="M96 262 Q94 300 92 320 L94 314 Q96 280 98 240 Z"/>'+
+      '<path class="line" d="M68 330 Q80 336 92 330"/>';
+    var abs=
+      '<rect class="muscle" x="84" y="129" width="15" height="14" rx="4"/>'+
+      '<rect class="muscle" x="101" y="129" width="15" height="14" rx="4"/>'+
+      '<rect class="muscle" x="84" y="146" width="15" height="14" rx="4"/>'+
+      '<rect class="muscle" x="101" y="146" width="15" height="14" rx="4"/>'+
+      '<rect class="muscle" x="84" y="163" width="15" height="14" rx="4"/>'+
+      '<rect class="muscle" x="101" y="163" width="15" height="14" rx="4"/>';
+    var obl=
+      '<path class="muscle" d="M68 140 Q76 160 72 186 L64 180 Q66 158 62 142 Z"/>';
+    var shade=
+      '<path class="shade" d="M140 92 Q152 112 146 176 L136 182 Q140 130 130 92 Z"/>';
+    var muscles = pec + '<g transform="matrix(-1 0 0 1 200 0)">'+pec+'</g>' + abs + obl + '<g transform="matrix(-1 0 0 1 200 0)">'+obl+'</g>' + legs + '<g transform="matrix(-1 0 0 1 200 0)">'+legs+'</g>' + shade;
     var lines=
-      '<path class="line" d="M62 110 Q100 124 138 110"/>'+
-      '<path class="line" d="M100 130 V184"/>'+
-      '<path class="line" d="M88 146 H112"/>'+
-      '<path class="line" d="M88 164 H112"/>'+
-      '<path class="line" d="M90 182 H110"/>';
+      '<path class="line" d="M100 98 V122"/>'+
+      '<path class="line" d="M100 128 V182"/>'+
+      '<path class="line" d="M84 146 H116"/>'+
+      '<path class="line" d="M84 163 H116"/>'+
+      '<path class="line" d="M74 196 L100 212 L126 196"/>'+
+      '<path class="line" d="M96 232 L98 254 M104 232 L102 254"/>';
     svg.innerHTML=
       '<ellipse class="plate" cx="100" cy="404" rx="92" ry="13"/>'+
       '<ellipse cx="100" cy="404" rx="62" ry="7" fill="none" stroke="rgba(196,181,253,.35)" stroke-dasharray="3 5"/>'+
