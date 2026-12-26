@@ -146,6 +146,15 @@ html{transition:background-color .6s}
 html.sunny{--bg:#150f29;--panel:#1f1838;--panel2:#241c43;--line:#33285a;--line2:#4a3c7a}
 html.sunny body{background:radial-gradient(900px 500px at 90% -10%,rgba(167,139,250,.32),transparent 60%),radial-gradient(700px 500px at -5% 100%,rgba(139,92,246,.18),transparent 60%),var(--bg)}
 html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:#221b36}
+.cat{position:relative}
+.cat .mring{position:absolute;right:12px;top:12px}
+.bgraph{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bgraph small{font-size:11px;color:var(--muted)}
+.sp{height:56px;margin-top:4px}
+.sp svg{height:100%;width:100%;display:block}
+.figure svg .orbit{fill:none;stroke:rgba(196,181,253,.55);stroke-width:1.2;stroke-dasharray:6 10;animation:flow 8s linear infinite}
+.figure svg .o2{animation-direction:reverse;animation-duration:11s}
+@keyframes flow{to{stroke-dashoffset:-160}}
 html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,246,.08),transparent 60%),var(--bg)}
 
 /* Body dialog */
@@ -171,6 +180,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient>
     <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#c4b5fd" stop-opacity=".55"/>
       <stop offset=".6" stop-color="#6d28d9" stop-opacity=".35"/>
@@ -225,6 +236,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         <span class="hot" style="bottom:4%;right:4%">Vikt</span>
         <svg viewBox="0 0 200 420" aria-hidden="true"></svg>
       </div>
+      <div class="bgraph"><div><small>Vikt</small><div class="sp" id="bspark"></div></div><div><small>Kcal, senaste 7 dagarna</small><div class="sp" id="bbars"></div></div></div>
       <div class="bstats"><div><b id="bs-kg">—</b><span>Vikt</span></div><div><b id="bs-kcal">—</b><span>Kcal idag</span></div><div><b id="bs-steps">—</b><span>Steg senast</span></div></div>
       <div class="hint">Tryck på figuren för att registrera kost, träning, Apple Hälsa och vikt</div>
     </aside>
@@ -362,6 +374,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       top.appendChild(el('span','ico',ICON[id]));
       top.appendChild(el('h4',null,TITLE[id]));
       b.appendChild(top);
+      b.insertAdjacentHTML('beforeend', ring(pctFor(id),44,4));
       b.appendChild(el('div','big',s.big));
       b.appendChild(el('div','lbl',s.lbl));
       b.appendChild(el('div','sub',s.sub||''));
@@ -546,6 +559,38 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('bs-kcal').textContent = tk.length ? tk.reduce(function(s,e){return s+(+e.kcal||0)},0) : '—';
     var sp=BODY.log.filter(function(e){return e.steps!==undefined&&e.steps!==''}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})[0];
     $('bs-steps').textContent = sp ? (+sp.steps).toLocaleString('sv-SE') : '—';
+    var wser=BODY.log.filter(function(e){return e.kg!==undefined&&e.kg!==''}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).map(function(e){return +e.kg});
+    $('bspark').innerHTML=spark(wser,200,56);
+    var days=[]; for(var di=6;di>=0;di--){ var dd=new Date(today); dd.setDate(today.getDate()-di); days.push(key(dd)); }
+    var kv=days.map(function(k){ return BODY.log.filter(function(e){return e.d===k}).reduce(function(s,e){return s+(+e.kcal||0)},0) });
+    $('bbars').innerHTML=bars(kv,200,56);
+  }
+
+  function ring(pct, size, sw){
+    var r=(size-sw)/2, c=2*Math.PI*r, p=pct==null?0:Math.max(0,Math.min(100,pct)), m=size/2;
+    return '<svg class="mring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">'+
+      '<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="rgba(196,181,253,.12)" stroke-width="'+sw+'"/>'+
+      (pct==null?'':'<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="url(#ringGrad)" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+m+' '+m+')"/>')+'</svg>';
+  }
+  function spark(vals, w, h){
+    var pts=vals.filter(function(v){return v!=null && !isNaN(v)});
+    if(pts.length<2) return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line x1="0" y1="'+h/2+'" x2="'+w+'" y2="'+h/2+'" stroke="rgba(196,181,253,.3)" stroke-dasharray="3 5"/></svg>';
+    var mn=Math.min.apply(null,pts), mx=Math.max.apply(null,pts), span=(mx-mn)||1;
+    var d=pts.map(function(v,i){var x=i*w/(pts.length-1), y=h-4-((v-mn)/span)*(h-8); return (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join(' ');
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" stroke="url(#lineGrad)" stroke-width="2" style="filter:drop-shadow(0 0 4px rgba(139,92,246,.7))"/></svg>';
+  }
+  function bars(vals, w, h){
+    var mx=Math.max.apply(null, vals.concat([1])), bw=w/vals.length;
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+vals.map(function(v,i){
+      var bh=(v/mx)*(h-4);
+      return '<rect x="'+(i*bw+bw*0.2).toFixed(1)+'" y="'+(h-bh).toFixed(1)+'" width="'+(bw*0.6).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#lineGrad)"/>';
+    }).join('')+'</svg>';
+  }
+  function pctFor(id){
+    if(id==='eko'){ var inc=+FIN.income||0; var sp=FIN.cats.reduce(function(s,c){return s+(+c.a||0)},0); return inc?Math.min(100,sp/inc*100):null; }
+    if(id==='kal'){ var s=startOfWeek(today), e=new Date(s); e.setDate(s.getDate()+6); var a=key(s), b=key(e); var it=allDated().filter(function(x){return x.d>=a && x.d<=b}); return it.length? it.filter(function(x){return x.done}).length/it.length*100 : null; }
+    var arr=(DATA[id]||[]).filter(function(e){return e.k!=='note'});
+    return arr.length? arr.filter(function(e){return e.done}).length/arr.length*100 : null;
   }
 
   function renderSide(){
@@ -675,6 +720,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       '<path class="fill" d="M68 84 Q50 92 46 130 L38 196 Q36 208 46 210 Q55 210 57 200 L66 140 L66 110 Z"/>'+
       '<path class="fill" d="M132 84 Q150 92 154 130 L162 196 Q164 208 154 210 Q145 210 143 200 L134 140 L134 110 Z"/>'+
       '<path class="fill" d="M72 198 L128 198 L134 250 L140 330 L142 378 Q143 396 128 398 Q116 398 114 384 L110 300 L100 262 L90 300 L86 384 Q84 398 72 398 Q57 396 58 378 L60 330 L66 250 Z"/>'+
+      '<ellipse class="orbit" cx="100" cy="150" rx="104" ry="22" transform="rotate(-8 100 150)"/>'+
+      '<ellipse class="orbit o2" cx="100" cy="250" rx="88" ry="18" transform="rotate(6 100 250)"/>'+
       '<g class="rings">'+rings+'</g>';
   })();
 
