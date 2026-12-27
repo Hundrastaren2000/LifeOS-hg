@@ -314,6 +314,8 @@ body:not(.home-view) #right{padding-top:12px}
 .todo-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .todo-list .item{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ico svg,.ni svg{width:14px;height:14px;vertical-align:middle}
+#card-kal .board{flex:none;height:240px;min-height:0}
+.home-view #card-kal .toolbar,.home-view #card-kal .board{display:none}
 .boardcard{display:flex;flex-direction:column;min-height:520px}
 .boardcard[hidden]{display:none}
 .toolbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
@@ -565,12 +567,12 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   var DATA={};
   LISTS.forEach(function(id){DATA[id]=store.get('lifeos-'+id,[])});
   var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[],savings:[]});
-  var BOARD_CATS=['yr','job','stu','soc','mal'];
+  var BOARD_CATS=['kal','yr','job','stu','soc','mal'];
   var BOARD=store.get('lifeos-board',{});
   function saveBoard(){ store.set('lifeos-board',BOARD); }
   BOARD_CATS.forEach(function(c){
     if(!BOARD[c]){
-      BOARD[c]=(DATA[c]||[]).map(function(e,i){ return {id:c+i, type:e.d?'date':(c==='mal'?'goal':'note'), t:e.t||'', d:e.d||'', done:!!e.done, x:16+(i%3)*246, y:16+Math.floor(i/3)*160}; });
+      BOARD[c]=(DATA[c]||[]).map(function(e,i){ return {id:c+i, type:e.d?'date':(c==='mal'?'goal':'note'), t:e.t||'', d:e.d||'', tm:e.tm||'', te:e.te||'', done:!!e.done, x:16+(i%3)*246, y:16+Math.floor(i/3)*160}; });
       DATA[c]=[]; save(c);
     }
   });
@@ -707,7 +709,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   function renderBoard(id){
     var cv=$('bd-'+id); if(!cv) return;
     var arr=BOARD[id]||[];
-    DATA[id]=arr.map(function(b){ return {t:b.t,d:b.d||'',k:'note',done:!!b.done}; });
+    DATA[id]=arr.map(function(b){ return {t:b.t,d:b.d||'',tm:b.tm||'',te:b.te||'',k:'note',done:!!b.done}; });
     cv.innerHTML='';
     var inner=el('div','canvas');
     var maxR=0, maxB=0;
@@ -730,15 +732,19 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var ta=el('textarea'); ta.value=b.t||''; ta.rows=2; ta.placeholder=b.type==='date'?'Vad händer?':'Skriv här…';
       ta.addEventListener('input',function(){ b.t=ta.value; saveBoard(); });
       node.appendChild(ta);
-      if(b.type==='date'){ var di=el('input'); di.type='date'; di.value=b.d||''; di.addEventListener('change',function(){ b.d=di.value; saveBoard(); renderAll(); }); node.appendChild(di); }
+      if(b.type==='date'){ var di=el('input'); di.type='date'; di.value=b.d||''; di.addEventListener('change',function(){ b.d=di.value; saveBoard(); renderAll(); }); node.appendChild(di);
+        var tmi=el('input'); tmi.type='time'; tmi.value=b.tm||''; tmi.setAttribute('aria-label','Tid'); tmi.addEventListener('change',function(){ b.tm=tmi.value; saveBoard(); renderAll(); }); node.appendChild(tmi);
+        var tei=el('input'); tei.type='time'; tei.value=b.te||''; tei.setAttribute('aria-label','Sluttid'); tei.addEventListener('change',function(){ b.te=tei.value; saveBoard(); renderAll(); }); node.appendChild(tei);
+      }
       var rz=el('div','rz'); node.appendChild(rz); bindResize(node,rz,b,id);
       bindDrag(node,b,id);
       inner.appendChild(node);
     });
   }
   function buildBoardCard(id){
-    var sec=el('section','card boardcard'); sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
-    var ch=el('div','ch'); var h=el('h3'); h.appendChild(iconSpan('ico',id)); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch);
+    var sec=el('section',id==='kal'?'card wide boardcard':'card boardcard'); sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
+    if(id==='kal'){ sec.insertAdjacentHTML('beforeend', calHTML()); sec.addEventListener('click',function(e){ if(cur!==null || e.target.closest('button')) return; showCard('kal'); }); }
+    if(id!=='kal'){ var ch=el('div','ch'); var h=el('h3'); h.appendChild(iconSpan('ico',id)); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch); }
     var tb=el('div','toolbar');
     [['note','+ Anteckning'],['goal','+ Mål'],['date','+ Datum']].forEach(function(p){ var b=el('button','pickc',p[1]); b.type='button'; b.setAttribute('data-newbox',p[0]); tb.appendChild(b); });
     sec.appendChild(tb);
