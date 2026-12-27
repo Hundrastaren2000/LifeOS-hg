@@ -313,6 +313,14 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .kr-statsdock .kr-stat .v{font-size:16px;white-space:nowrap}
 .kr-statsdock .kr-stat .v small{white-space:nowrap}
 .kr-statsdock .kr-stat > small:first-child{display:block}
+.circ em{font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap}
+.kr-mhist{margin-top:10px;display:flex;flex-direction:column}
+.kr-mrow{display:flex;gap:8px;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid var(--line2)}
+.kr-mdate{min-width:64px;color:var(--muted)}
+.kr-mvals{flex:1;min-width:0}
+.kr-mrow button{padding:2px 9px;font-size:12px}
+.kr-mhist-empty{font-size:12px}
+.kr-goalwide{grid-column:1/-1}
 .kr-statsdock .kr-stats-hint{grid-column:1/-1}
 .kr-circ{position:absolute;inset:0;pointer-events:none}
 .kr-lines{position:absolute;inset:0;overflow:visible}
@@ -527,6 +535,12 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
             <label>Stegmål<input type="number" id="g-steps"></label>
             <label>Kolhydrat-mål (g)<input type="number" id="g-carb"></label>
             <label>Fett-mål (g)<input type="number" id="g-fat"></label>
+            <small class="muted kr-goalwide">Måttmål (cm, valfritt)</small>
+            <label>Arm V<input type="number" step="0.5" id="g-m-al"></label>
+            <label>Arm H<input type="number" step="0.5" id="g-m-ah"></label>
+            <label>Bröst<input type="number" step="0.5" id="g-m-ch"></label>
+            <label>Mage<input type="number" step="0.5" id="g-m-be"></label>
+            <label>Lår<input type="number" step="0.5" id="g-m-th"></label>
             <label>Startvikt (kg)<input type="number" step="0.1" id="g-startkg"></label>
             <label>Startdatum<input type="date" id="g-startdate"></label>
             <label>Målvikt (kg)<input type="number" step="0.1" id="g-targetkg"></label>
@@ -544,7 +558,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
               <input type="number" step="0.5" id="m-be" placeholder="Mage" aria-label="Mage">
               <input type="number" step="0.5" id="m-th" placeholder="Lår" aria-label="Lår">
               <button class="btn" type="button" id="m-add">Spara mått</button>
+              <button class="ghost" type="button" id="m-cancel" hidden>Avbryt</button>
             </div>
+            <div id="m-hist" class="kr-mhist"></div>
           </div>
         </details>
         <div class="kr-charts">
@@ -1491,13 +1507,24 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         card('BMR', bmr==null?'—':Math.round(bmr), bmr==null?'':'kcal', 'Vilo-energiomsättning', null) +
         card('Idealvikt', ideal==null?'—':ideal.toFixed(1), ideal==null?'':'kg', rng? 'BMI 18,5–24,9: '+rng : 'Devine-formeln', null);
     }
-    var last={};
-    BODY.meas.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(m){ ['al','ah','ch','be','th'].forEach(function(k){ if(m[k]!=null && m[k]!=='') last[k]=m[k]; }); });
+    var MKEYS=['al','ah','ch','be','th'], last={}, prev={};
+    MKEYS.forEach(function(k){
+      var vals=(BODY.meas||[]).filter(function(m){return m[k]!=null&&m[k]!==''}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+      if(vals.length) last[k]={v:+vals[vals.length-1][k], d:vals[vals.length-1].d};
+      if(vals.length>1) prev[k]={v:+vals[vals.length-2][k], d:vals[vals.length-2].d};
+    });
+    var mal=(BODY.goals&&BODY.goals.mal)||{};
+    var subLine=function(k){
+      var out=[];
+      if(mal[k]!=null&&mal[k]!=='') out.push('mål '+mal[k]+' cm');
+      if(last[k]&&prev[k]){ var df=Math.round((last[k].v-prev[k].v)*10)/10; out.push((df>0?'+':df<0?'−':'')+Math.abs(df).toFixed(1)+' cm sedan '+fmtDay(prev[k].d)); }
+      return out.length? '<em>'+out.join(' · ')+'</em>' : '';
+    };
     // [nyckel, namn, ankare (x,y i figurens viewBox), sida, etikettens y i viewBox]
     var spots=[['ch','Bröst',72,110,'L',100],['al','Arm V',36,134,'L',160],['be','Mage',112,136,'R',118],['ah','Arm H',164,134,'R',182],['th','Lår',120,262,'R',262]];
     var circ=$('kr-circ');
-    if(circ) circ.innerHTML = '<svg class="kr-lines" width="100%" height="100%"></svg>' + spots.map(function(s){ return '<div class="circ" data-k="'+s[0]+'" style="'+(s[4]==='L'?'right':'left')+':auto;'+'"><small>'+s[1]+'</small><b>'+(last[s[0]]!=null?last[s[0]]+' cm':'—')+'</b></div>'; }).join('');
-    window.__circSpots=spots; placeCirc(spots);
+    if(circ) circ.innerHTML = '<svg class="kr-lines" width="100%" height="100%"></svg>' + spots.map(function(s){ return '<div class="circ" data-k="'+s[0]+'" style="'+(s[4]==='L'?'right':'left')+':auto;'+'"><small>'+s[1]+'</small><b>'+(last[s[0]]?last[s[0]].v+' cm':'—')+'</b>'+subLine(s[0])+'</div>'; }).join('');
+    window.__circSpots=spots; placeCirc(spots); renderMeasHist();
     setTimeout(function(){ placeCirc(spots); }, 150);
     var cen=document.querySelector('.kr-center');
     if(cen && window.ResizeObserver && !window.__circRO){ window.__circRO=new ResizeObserver(function(){ placeCirc(window.__circSpots||[]); }); window.__circRO.observe(cen); }
@@ -1521,12 +1548,44 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var ln=circ.querySelector('.kr-lines'); if(ln) ln.innerHTML=lines;
   }
   window.addEventListener('resize', function(){ placeCirc(window.__circSpots||[]); });
+  var mEdit=null, MLAB={al:'Arm V',ah:'Arm H',ch:'Bröst',be:'Mage',th:'Lår'};
+  function resetMeasForm(){
+    mEdit=null; $('m-add').textContent='Spara mått'; $('m-cancel').hidden=true;
+    ['m-al','m-ah','m-ch','m-be','m-th'].forEach(function(id){ $(id).value=''; });
+    $('m-d').value=TODAY;
+  }
+  function renderMeasHist(){
+    var box=$('m-hist'); if(!box) return;
+    var list=(BODY.meas||[]).map(function(m,i){return {m:m,i:i}}).sort(function(a,b){return a.m.d<b.m.d?1:a.m.d>b.m.d?-1:0});
+    if(!list.length){ box.innerHTML='<div class="muted kr-mhist-empty">Inga mått sparade ännu.</div>'; return; }
+    box.innerHTML=list.map(function(x){
+      var m=x.m, vals=['al','ah','ch','be','th'].filter(function(k){return m[k]!=null&&m[k]!==''}).map(function(k){return MLAB[k]+' '+m[k]}).join(' · ');
+      return '<div class="kr-mrow"><span class="kr-mdate">'+fmtDay(m.d)+'</span><span class="kr-mvals">'+vals+'</span>'+
+        '<button type="button" class="ghost" data-mact="edit" data-i="'+x.i+'">Ändra</button>'+
+        '<button type="button" class="ghost" data-mact="del" data-i="'+x.i+'" aria-label="Ta bort">×</button></div>';
+    }).join('');
+  }
   document.addEventListener('click',function(e){
+    var act=e.target.closest && e.target.closest('[data-mact]');
+    if(act){
+      var i=+act.dataset.i, m=(BODY.meas||[])[i]; if(!m) return;
+      if(act.dataset.mact==='del'){
+        if(!confirm('Ta bort mätningen från '+fmtDay(m.d)+'?')) return;
+        BODY.meas.splice(i,1); save('body'); resetMeasForm(); renderKropp(); return;
+      }
+      mEdit=i; $('m-d').value=m.d||TODAY;
+      [['m-al','al'],['m-ah','ah'],['m-ch','ch'],['m-be','be'],['m-th','th']].forEach(function(p){ $(p[0]).value = m[p[1]]==null ? '' : m[p[1]]; });
+      $('m-add').textContent='Uppdatera mått'; $('m-cancel').hidden=false;
+      return;
+    }
+    if(e.target.closest && e.target.closest('#m-cancel')){ resetMeasForm(); return; }
     var b=e.target.closest && e.target.closest('#m-add'); if(!b) return;
     var rec={d:$('m-d').value||TODAY}, any=false;
-    [['m-al','al'],['m-ah','ah'],['m-ch','ch'],['m-be','be'],['m-th','th']].forEach(function(p){ var inp=$(p[0]); var v=parseFloat(inp.value); if(!isNaN(v)){ rec[p[1]]=v; any=true; } inp.value=''; });
+    [['m-al','al'],['m-ah','ah'],['m-ch','ch'],['m-be','be'],['m-th','th']].forEach(function(p){ var v=parseFloat($(p[0]).value); if(!isNaN(v)){ rec[p[1]]=v; any=true; } });
     if(!any) return;
-    BODY.meas=BODY.meas||[]; BODY.meas.push(rec); save('body'); renderKropp();
+    BODY.meas=BODY.meas||[];
+    if(mEdit!=null && BODY.meas[mEdit]) BODY.meas[mEdit]=rec; else BODY.meas.push(rec);
+    save('body'); resetMeasForm(); renderKropp();
   });
   function renderWeightChart(){ drawWeight('kr-wchart','kr-wlab',150); drawWeight('b-wchart','b-wlab',112); }
   var weightResize=false;
@@ -1621,6 +1680,14 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function initGoals(){
     var G=BODY.goals||{};
+    ['al','ah','ch','be','th'].forEach(function(k){
+      var inp=$('g-m-'+k); if(!inp) return;
+      inp.value = (G.mal&&G.mal[k]!=null) ? G.mal[k] : '';
+      inp.addEventListener('change',function(){
+        BODY.goals=BODY.goals||{}; BODY.goals.mal=BODY.goals.mal||{};
+        BODY.goals.mal[k]=parseFloat(this.value)||null; save('body'); renderKropp();
+      });
+    });
     var sxEl=$('g-sex'); if(sxEl){ sxEl.value=(BODY.goals||{}).sex||''; sxEl.addEventListener('change',function(){ BODY.goals=BODY.goals||{}; BODY.goals.sex=this.value||null; save('body'); renderKropp(); }); }
     [['g-kcal','kcal'],['g-prot','prot'],['g-sleep','sleep'],['g-gym','gym'],['g-steps','steps'],['g-startkg','startKg'],['g-startdate','startDate'],['g-targetkg','targetKg'],['g-targetdate','targetDate'],['g-height','height'],['g-birth','birth'],['g-carb','carb'],['g-fat','fat']].forEach(function(p){
       var inp=$(p[0]); if(!inp) return;
