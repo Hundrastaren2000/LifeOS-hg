@@ -1440,7 +1440,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   // Diagram med y-axel (enheter) och 7 dagar under
   function axisChart(o){
-    var W=320, H=136, L=58, R=8, T=26, B=20, pw=W-L-R, ph=H-T-B, n=o.vals.length, slot=pw/n;
+    var W=320, H=136, L=12, R=8, T=26, B=20, pw=W-L-R, ph=H-T-B, n=o.vals.length, slot=pw/n;
     var vals=o.vals.filter(function(v){return v!=null});
     if(!vals.length) return '<svg viewBox="0 0 '+W+' '+H+'" class="axchart"><text x="'+L+'" y="12" font-size="11" fill="#8b8aa3">'+o.title+'</text><text x="'+L+'" y="'+(H/2+10)+'" font-size="11" fill="#8b8aa3">Ingen data den här veckan</text></svg>';
     var lo, hi, ticks=[];
@@ -1452,7 +1452,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     ticks.forEach(function(t){
       var y=Y(t).toFixed(1);
       s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(196,181,253,.12)"/>';
-      s+='<text x="'+(L-6)+'" y="'+(+y+3.5).toFixed(1)+'" text-anchor="end" font-size="9" fill="#8b8aa3">'+o.fmt(t)+' '+o.unit+'</text>';
     });
     s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" stroke="rgba(196,181,253,.35)" stroke-dasharray="2 3"/>';
     if(o.type==='bar'){
@@ -1467,10 +1466,13 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var P=[]; o.vals.forEach(function(v,i){ if(v!=null) P.push([L+i*slot+slot/2, Y(v)]); });
       if(P.length>1){
         var sd=smoothPath(P), first=P[0], last=P[P.length-1], base=(T+ph).toFixed(1);
-        s+='<path d="'+sd+' L'+last[0].toFixed(1)+' '+base+' L'+first[0].toFixed(1)+' '+base+' Z" fill="rgba(139,92,246,.14)"/>';
-        s+='<path d="'+sd+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+        s+='<defs><linearGradient id="axWArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity=".45"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient><linearGradient id="axWLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#93c5fd"/></linearGradient></defs>';
+        s+='<path d="'+sd+' L'+last[0].toFixed(1)+' '+base+' L'+first[0].toFixed(1)+' '+base+' Z" fill="url(#axWArea)"/>';
+        s+='<path d="'+sd+'" fill="none" stroke="url(#axWLine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
       }
-      P.forEach(function(p){ s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="#60a5fa" stroke="#dbeafe" stroke-width="1"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-10).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#e9e5ff" font-variant-numeric="tabular-nums">'+o.label(o.vals[Math.round((p[0]-L-slot/2)/slot)])+'</text>'; });
+      P.forEach(function(p,i){ if(i<P.length-1) s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.2" fill="#60a5fa" stroke="#dbeafe" stroke-width="1"/>'; });
+      if(P.length){ var Lp=P[P.length-1]; s+='<circle cx="'+Lp[0].toFixed(1)+'" cy="'+Lp[1].toFixed(1)+'" r="12" fill="rgba(59,130,246,.3)"/><circle cx="'+Lp[0].toFixed(1)+'" cy="'+Lp[1].toFixed(1)+'" r="5" fill="#bfdbfe" stroke="#60a5fa" stroke-width="2"/>'; }
+      P.forEach(function(p){ s+='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-10).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#e9e5ff" font-variant-numeric="tabular-nums">'+o.label(o.vals[Math.round((p[0]-L-slot/2)/slot)])+'</text>'; });
     }
     o.days.forEach(function(d,i){ s+='<text x="'+(L+i*slot+slot/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="#8b8aa3">'+d+'</text>'; });
     return s+'</svg>';
