@@ -1239,6 +1239,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     });
   }
   function alignSky(){
+    var ov=$('overview'), was=ov.hidden;
+    if(was) ov.hidden=false;
+    try{ alignSkyInner(); } finally{ if(was) ov.hidden=true; }
+  }
+  function alignSkyInner(){
     var tiles=$('cats'), cat=tiles && tiles.querySelector('.cat');
     if(!cat) return;
     var wide=window.innerWidth>=1100;
