@@ -518,6 +518,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
             <label>Sömn-mål (h)<input type="number" step="0.5" id="g-sleep"></label>
             <label>Pass per vecka<input type="number" id="g-gym"></label>
             <label>Stegmål<input type="number" id="g-steps"></label>
+            <label>Kolhydrat-mål (g)<input type="number" id="g-carb"></label>
+            <label>Fett-mål (g)<input type="number" id="g-fat"></label>
             <label>Startvikt (kg)<input type="number" step="0.1" id="g-startkg"></label>
             <label>Startdatum<input type="date" id="g-startdate"></label>
             <label>Målvikt (kg)<input type="number" step="0.1" id="g-targetkg"></label>
@@ -580,6 +582,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         <input type="date" id="b-kost-d" aria-label="Datum">
         <input type="number" id="b-kcal" placeholder="kcal" aria-label="Kalorier">
         <input type="number" id="b-prot" placeholder="Protein g" aria-label="Protein">
+        <input type="number" id="b-carb" placeholder="Kolhydrater g" aria-label="Kolhydrater">
+        <input type="number" id="b-fat" placeholder="Fett g" aria-label="Fett">
         <button class="btn" id="b-kost-add" type="button">Spara</button>
       </div>
       <div id="b-kost-list"></div>
@@ -1353,7 +1357,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     });
   }
   function renderBody(){
-    bodyList('b-kost-list','kcal', function(e){ return e.kcal+' kcal'+(e.prot!==undefined&&e.prot!==''?' · '+e.prot+' g protein':'') });
+    bodyList('b-kost-list','kcal', function(e){ return e.kcal+' kcal'+(e.prot!==undefined&&e.prot!==''?' · '+e.prot+' g protein':'')+(e.carb!==undefined&&e.carb!==''?' · '+e.carb+' g kolh':'')+(e.fat!==undefined&&e.fat!==''?' · '+e.fat+' g fett':'') });
     bodyList('b-tr-list','train', function(e){ return e.train });
     bodyList('b-ap-list','steps', function(e){ return e.steps+' steg'+(e.sleep!==undefined&&e.sleep!==''?' · sömn '+e.sleep+' h':'')+(e.hr!==undefined&&e.hr!==''?' · puls '+e.hr:'') });
     bodyList('b-vk-list','kg', function(e){ return e.kg+' kg' });
@@ -1429,6 +1433,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var hasK=tod.some(function(e){return e.kcal!==undefined&&e.kcal!==''});
     var hasP=tod.some(function(e){return e.prot!==undefined&&e.prot!==''});
     var kcal=hasK?sum(tod,'kcal'):null, prot=hasP?sum(tod,'prot'):null;
+    var carb=tod.some(function(e){return e.carb!==undefined&&e.carb!==''})?sum(tod,'carb'):null;
+    var fat=tod.some(function(e){return e.fat!==undefined&&e.fat!==''})?sum(tod,'fat'):null;
     var sorted=BODY.log.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
     var ws=sorted.filter(function(e){return e.sleep!==undefined&&e.sleep!==''});
     var sleep=ws.length?+ws[ws.length-1].sleep:null;
@@ -1445,7 +1451,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     setK('steps', sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—');
     var stepsVal = sp.length ? +sp[sp.length-1].steps : null;
     var stepsPct = (+G.steps>0 && stepsVal!=null) ? stepsVal/(+G.steps)*100 : null;
-    $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
+    $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Kolhydrater idag',carb,+G.carb,'g')+kbox('Fett idag',fat,+G.fat,'g')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
     $('kr-right').innerHTML = '<div class="kbx kr-wtop"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg');
     $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
@@ -1584,7 +1590,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   function initGoals(){
     var G=BODY.goals||{};
     var sxEl=$('g-sex'); if(sxEl){ sxEl.value=(BODY.goals||{}).sex||''; sxEl.addEventListener('change',function(){ BODY.goals=BODY.goals||{}; BODY.goals.sex=this.value||null; save('body'); renderKropp(); }); }
-    [['g-kcal','kcal'],['g-prot','prot'],['g-sleep','sleep'],['g-gym','gym'],['g-steps','steps'],['g-startkg','startKg'],['g-startdate','startDate'],['g-targetkg','targetKg'],['g-targetdate','targetDate'],['g-height','height'],['g-birth','birth']].forEach(function(p){
+    [['g-kcal','kcal'],['g-prot','prot'],['g-sleep','sleep'],['g-gym','gym'],['g-steps','steps'],['g-startkg','startKg'],['g-startdate','startDate'],['g-targetkg','targetKg'],['g-targetdate','targetDate'],['g-height','height'],['g-birth','birth'],['g-carb','carb'],['g-fat','fat']].forEach(function(p){
       var inp=$(p[0]); if(!inp) return;
       inp.value = G[p[1]]==null ? '' : G[p[1]];
       inp.addEventListener('change',function(){
@@ -1738,8 +1744,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
 
   $('b-kost-add').addEventListener('click',function(){
-    var k=$('b-kcal').value, p=$('b-prot').value; if(k===''&&p==='') return;
-    bodyAdd({d:$('b-kost-d').value, kcal:k, prot:p}); $('b-kcal').value=''; $('b-prot').value='';
+    var k=$('b-kcal').value, p=$('b-prot').value, c=$('b-carb').value, f=$('b-fat').value; if(k===''&&p===''&&c===''&&f==='') return;
+    bodyAdd({d:$('b-kost-d').value, kcal:k, prot:p, carb:c, fat:f}); $('b-kcal').value=''; $('b-prot').value=''; $('b-carb').value=''; $('b-fat').value='';
   });
   $('b-tr-add').addEventListener('click',function(){
     var t=$('b-tr-t').value.trim(); if(!t) return;
