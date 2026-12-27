@@ -1400,8 +1400,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   function bodyAdd(obj){ obj.d=obj.d||TODAY; BODY.log.push(obj); save('body'); renderAll(); }
   function bodyList(boxId, field, fmt){
     var box=$(boxId); box.innerHTML='';
+    box.style.maxHeight='260px'; box.style.overflowY='auto'; box.style.paddingRight='4px';
     var rows=BODY.log.filter(function(e){return e[field]!==undefined && e[field]!==''})
-      .slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}).slice(0,6);
+      .slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
     if(!rows.length){ box.appendChild(el('div','muted','Inget inlagt än.')); return; }
     rows.forEach(function(e){
       var r=el('div','row', shortDate(e.d)+' · '+fmt(e));
