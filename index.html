@@ -1461,8 +1461,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         var x=L+i*slot+slot*0.2, w=slot*0.6, bh=(v-lo)/(hi-lo)*ph, y=T+ph-bh;
         s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#lineGrad)"/>';
         var cx=(x+w/2).toFixed(1);
-        if(bh>=16) s+='<text x="'+cx+'" y="'+(y+11).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#fff">'+o.label(v)+'</text>';
-        else s+='<text x="'+cx+'" y="'+(y-3).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#e9e5ff">'+o.label(v)+'</text>';
+        s+='<text x="'+cx+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#e9e5ff" font-variant-numeric="tabular-nums">'+o.label(v)+'</text>';
       });
     } else {
       var P=[]; o.vals.forEach(function(v,i){ if(v!=null) P.push([L+i*slot+slot/2, Y(v)]); });
@@ -1471,7 +1470,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         s+='<path d="'+sd+' L'+last[0].toFixed(1)+' '+base+' L'+first[0].toFixed(1)+' '+base+' Z" fill="rgba(139,92,246,.14)"/>';
         s+='<path d="'+sd+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
       }
-      P.forEach(function(p){ s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="#60a5fa" stroke="#dbeafe" stroke-width="1"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-7).toFixed(1)+'" text-anchor="middle" font-size="9" fill="#e9e5ff">'+o.label(o.vals[Math.round((p[0]-L-slot/2)/slot)])+'</text>'; });
+      P.forEach(function(p){ s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="#60a5fa" stroke="#dbeafe" stroke-width="1"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-7).toFixed(1)+'" text-anchor="middle" font-size="9.5" font-weight="600" fill="#f5f3ff" font-variant-numeric="tabular-nums">'+o.label(o.vals[Math.round((p[0]-L-slot/2)/slot)])+'</text>'; });
     }
     o.days.forEach(function(d,i){ s+='<text x="'+(L+i*slot+slot/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="#8b8aa3">'+d+'</text>'; });
     return s+'</svg>';
