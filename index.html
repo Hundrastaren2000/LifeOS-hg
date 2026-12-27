@@ -313,6 +313,7 @@ body:not(.home-view) #right{padding-top:12px}
 .kal-view .todocard{height:auto;align-self:stretch;min-height:0}
 .todo-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .todo-list .item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ico svg,.ni svg{width:14px;height:14px;vertical-align:middle}
 .boardcard{display:flex;flex-direction:column;min-height:520px}
 .boardcard[hidden]{display:none}
 .toolbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
@@ -555,7 +556,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   var LISTS=['kal','stu','job','dag','mal','soc','yr'];
   var TITLE={kal:'Kalender',stu:'Studier',job:'Karriär',dag:'2DO',mal:'Mål',soc:'Socialt',yr:'Viktiga Datum',eko:'Ekonomi',kropp:'Kropp och hälsa'};
-  var ICON={kal:'▦',stu:'✎',job:'💼',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
+  var ICON={kal:'▦',stu:'✎',job:"<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='7' width='18' height='13' rx='2'/><path d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2'/><path d='M3 13h18'/></svg>",dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
+  function iconSpan(cls,id,fallback){ var sp=el('span',cls); sp.innerHTML=(fallback!==undefined?fallback:ICON[id]); return sp; }
   var TILES=['kal','stu','job','dag','mal','soc','eko','yr'];
   var savedOrder=store.get('lifeos-order',null);
   if(savedOrder && savedOrder.length===TILES.length && TILES.every(function(t){return savedOrder.indexOf(t)>=0})) TILES=savedOrder.slice();
@@ -626,7 +628,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var s=tileInfo(id);
       var b=el('button','cat'+(anim?' enter':'')); b.type='button';
       var top=el('div','top');
-      top.appendChild(el('span','ico',ICON[id]));
+      top.appendChild(iconSpan('ico',id));
       top.appendChild(el('h4',null,TITLE[id]));
       b.appendChild(top);
       b.insertAdjacentHTML('beforeend', ring(pctFor(id),44,4));
@@ -736,7 +738,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function buildBoardCard(id){
     var sec=el('section','card boardcard'); sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
-    var ch=el('div','ch'); var h=el('h3'); h.appendChild(el('span','ico',ICON[id])); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch);
+    var ch=el('div','ch'); var h=el('h3'); h.appendChild(iconSpan('ico',id)); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch);
     var tb=el('div','toolbar');
     [['note','+ Anteckning'],['goal','+ Mål'],['date','+ Datum']].forEach(function(p){ var b=el('button','pickc',p[1]); b.type='button'; b.setAttribute('data-newbox',p[0]); tb.appendChild(b); });
     sec.appendChild(tb);
@@ -755,7 +757,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var sec=el('section','card'+(id==='kal'?' wide':''));
     sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
     if(id==='kal'){ sec.insertAdjacentHTML('beforeend', calHTML()); sec.addEventListener('click',function(e){ if(cur!==null || e.target.closest('button')) return; showCard('kal'); }); }
-    else { var ch=el('div','ch'); var h=el('h3'); h.appendChild(el('span','ico',ICON[id])); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch); }
+    else { var ch=el('div','ch'); var h=el('h3'); h.appendChild(iconSpan('ico',id)); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch); }
     var form=el('div','addrow');
     var t=el('input'); t.type='text'; t.id='t-'+id; t.placeholder='Skriv en post eller notis'; t.setAttribute('aria-label','Ny post');
     var d=el('input'); d.type='date'; d.id='d-'+id; d.setAttribute('aria-label','Datum');
@@ -1441,7 +1443,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   function openHub(){ if(hub.showModal) hub.showModal(); else hub.setAttribute('open',''); }
   NAV.forEach(function(n){
     var b=el('button','navbtn'); b.type='button'; b.setAttribute('data-nav', n.id===null?'':n.id);
-    b.appendChild(el('span','ni', n.id===null?'⌂':ICON[n.id]));
+    b.appendChild(iconSpan('ni', n.id, n.id===null?'⌂':undefined));
     b.appendChild(el('span',null,n.label));
     b.addEventListener('click',function(){ if(n.id==='settings'){ openSettings(); return; } showCard(n.id); });
     $('side').appendChild(b);
