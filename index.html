@@ -313,6 +313,18 @@ body:not(.home-view) #right{padding-top:12px}
 .kal-view .todocard{height:auto;align-self:stretch;min-height:0}
 .todo-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .todo-list .item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.boardcard{display:flex;flex-direction:column;min-height:520px}
+.boardcard[hidden]{display:none}
+.toolbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.board{position:relative;flex:1 1 auto;min-height:440px;border-radius:14px;background-image:radial-gradient(rgba(196,181,253,.12) 1px,transparent 1px);background-size:22px 22px;overflow:auto}
+.board .hint{position:absolute;left:16px;top:16px;color:var(--muted);font-size:13px}
+.bx{position:absolute;width:230px;box-sizing:border-box;background:rgba(20,16,36,.85);border:1px solid var(--line2);border-radius:12px;padding:8px 10px 10px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.bx:hover{border-color:var(--accent)}
+.bx .bh{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;cursor:grab;user-select:none}
+.bx textarea{width:100%;min-height:52px;background:transparent;border:0;color:var(--text);font:inherit;font-size:13px;resize:vertical;outline:none;box-sizing:border-box}
+.bx input[type=checkbox]{float:left;margin:6px 8px 0 0}
+.bx input[type=date]{margin-top:4px;background:#0b0917;border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:4px 6px;font:inherit;font-size:12px}
+.bx.done textarea{text-decoration:line-through;opacity:.55}
 .kropp-view .layout{grid-template-columns:200px minmax(0,1fr)}
 #right > section[data-cat="kropp"]{overflow:auto!important;display:block}
 .kr-top{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
@@ -538,7 +550,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   var LISTS=['kal','stu','job','dag','mal','soc','yr'];
   var TITLE={kal:'Kalender',stu:'Studier',job:'Karriär',dag:'2DO',mal:'Mål',soc:'Socialt',yr:'Viktiga Datum',eko:'Ekonomi',kropp:'Kropp och hälsa'};
-  var ICON={kal:'▦',stu:'✎',job:'▣',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
+  var ICON={kal:'▦',stu:'✎',job:'💼',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
   var TILES=['kal','stu','job','dag','mal','soc','eko','yr'];
   var savedOrder=store.get('lifeos-order',null);
   if(savedOrder && savedOrder.length===TILES.length && TILES.every(function(t){return savedOrder.indexOf(t)>=0})) TILES=savedOrder.slice();
@@ -546,6 +558,17 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   var DATA={};
   LISTS.forEach(function(id){DATA[id]=store.get('lifeos-'+id,[])});
   var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[],savings:[]});
+  var BOARD_CATS=['yr','job','stu','soc','mal'];
+  var BOARD=store.get('lifeos-board',{});
+  function saveBoard(){ store.set('lifeos-board',BOARD); }
+  BOARD_CATS.forEach(function(c){
+    if(!BOARD[c]){
+      BOARD[c]=(DATA[c]||[]).map(function(e,i){ return {id:c+i, type:e.d?'date':(c==='mal'?'goal':'note'), t:e.t||'', d:e.d||'', done:!!e.done, x:16+(i%3)*246, y:16+Math.floor(i/3)*160}; });
+      DATA[c]=[]; save(c);
+    }
+  });
+  saveBoard();
+
   if(!FIN.savings) FIN.savings=[];
   migrateFin();
   var BODY=store.get('lifeos-body',{log:[]});
@@ -640,7 +663,59 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       '<div class="navrow"><button id="prev" type="button" aria-label="Föregående">‹</button><span id="calTitle"></span><button id="next" type="button" aria-label="Nästa">›</button></div>'+
       '<div id="calBody"></div>';
   }
+
+  function bindDrag(node,b,id){
+    node.addEventListener('pointerdown',function(e){
+      if(e.target.closest('textarea,input,button')) return;
+      var sx=e.clientX, sy=e.clientY, ox=b.x, oy=b.y;
+      node.setPointerCapture(e.pointerId);
+      function mv(ev){ b.x=Math.max(0,ox+ev.clientX-sx); b.y=Math.max(0,oy+ev.clientY-sy); node.style.left=b.x+'px'; node.style.top=b.y+'px'; }
+      function up(){ node.removeEventListener('pointermove',mv); node.removeEventListener('pointerup',up); saveBoard(); }
+      node.addEventListener('pointermove',mv);
+      node.addEventListener('pointerup',up);
+    });
+  }
+  function renderBoard(id){
+    var cv=$('bd-'+id); if(!cv) return;
+    var arr=BOARD[id]||[];
+    DATA[id]=arr.map(function(b){ return {t:b.t,d:b.d||'',k:'note',done:!!b.done}; });
+    cv.innerHTML='';
+    if(!arr.length){ cv.appendChild(el('div','hint','Klicka på + ovan för att skapa en ruta och dra den dit du vill.')); return; }
+    arr.forEach(function(b,i){
+      var node=el('div','bx '+b.type+(b.done?' done':''));
+      node.style.left=b.x+'px'; node.style.top=b.y+'px';
+      var bh=el('div','bh');
+      bh.appendChild(el('span',null,{note:'Anteckning',goal:'Mål',date:'Datum'}[b.type]||'Ruta'));
+      var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort');
+      x.addEventListener('click',function(){ BOARD[id].splice(i,1); saveBoard(); renderAll(); });
+      bh.appendChild(x); node.appendChild(bh);
+      if(b.type==='goal'){ var cb=el('input'); cb.type='checkbox'; cb.checked=!!b.done; cb.addEventListener('change',function(){ b.done=cb.checked; saveBoard(); renderAll(); }); node.appendChild(cb); }
+      var ta=el('textarea'); ta.value=b.t||''; ta.rows=2; ta.placeholder=b.type==='date'?'Vad händer?':'Skriv här…';
+      ta.addEventListener('input',function(){ b.t=ta.value; saveBoard(); });
+      node.appendChild(ta);
+      if(b.type==='date'){ var di=el('input'); di.type='date'; di.value=b.d||''; di.addEventListener('change',function(){ b.d=di.value; saveBoard(); renderAll(); }); node.appendChild(di); }
+      bindDrag(node,b,id);
+      cv.appendChild(node);
+    });
+  }
+  function buildBoardCard(id){
+    var sec=el('section','card boardcard'); sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
+    var ch=el('div','ch'); var h=el('h3'); h.appendChild(el('span','ico',ICON[id])); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch);
+    var tb=el('div','toolbar');
+    [['note','+ Anteckning'],['goal','+ Mål'],['date','+ Datum']].forEach(function(p){ var b=el('button','pickc',p[1]); b.type='button'; b.setAttribute('data-newbox',p[0]); tb.appendChild(b); });
+    sec.appendChild(tb);
+    var cv=el('div','board'); cv.id='bd-'+id; sec.appendChild(cv);
+    sec.addEventListener('click',function(e){
+      var nb=e.target.closest('[data-newbox]'); if(!nb) return;
+      var type=nb.getAttribute('data-newbox'), arr=BOARD[id], n=arr.length;
+      arr.push({id:String(Date.now()), type:type, t:'', d:type==='date'?TODAY:'', done:false, x:16+(n%3)*246, y:16+Math.floor(n/3)*160});
+      saveBoard(); renderAll();
+      var last=cv.lastElementChild, ta=last && last.querySelector('textarea'); if(ta) ta.focus();
+    });
+    $('cards').appendChild(sec);
+  }
   function buildCard(id){
+    if(BOARD_CATS.indexOf(id)>=0){ buildBoardCard(id); return; }
     var sec=el('section','card'+(id==='kal'?' wide':''));
     sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
     if(id==='kal'){ sec.insertAdjacentHTML('beforeend', calHTML()); sec.addEventListener('click',function(e){ if(cur!==null || e.target.closest('button')) return; showCard('kal'); }); }
@@ -659,7 +734,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var b=el('button','btn','Lägg till'); b.type='button'; b.setAttribute('data-add',id);
     form.appendChild(t); form.appendChild(d); form.appendChild(tm); form.appendChild(te); form.appendChild(k); form.appendChild(dl); form.appendChild(rm); form.appendChild(b);
     sec.appendChild(form);
-    if(id==='dag'||id==='mal'){
+    if(false){
       var pick=el('div','catpick'); pick.appendChild(el('span',null,'Visa också i:'));
       ['stu','job','soc','yr','dag','mal'].forEach(function(c){ if(c===id) return; var pb=el('button','pickc',TITLE[c]); pb.type='button'; pb.setAttribute('data-pick',c); pb.setAttribute('aria-pressed','false'); pb.addEventListener('click',function(){ pb.setAttribute('aria-pressed', pb.getAttribute('aria-pressed')==='true'?'false':'true'); }); pick.appendChild(pb); });
       sec.appendChild(pick);
@@ -1226,6 +1301,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function renderAll(){
     renderTodo();
+    BOARD_CATS.forEach(function(c){ renderBoard(c); });
     renderKropp();
     renderWeightChart();
     renderSide();
