@@ -353,7 +353,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 <div class="wrap">
   <header>
     
-    <div class="status"><span class="hbrand" id="home" role="button" tabindex="0" aria-label="Till framsidan"><span class="logo">▲</span><b>Life OS</b></span><b class="hname" id="sideName"></b><span class="dot"></span><span id="now">—</span><span id="wx"></span><span class="chip hsave">Sparas i din webbläsare</span></div>
+    <div class="status"><span class="hbrand" id="home" role="button" tabindex="0" aria-label="Till framsidan"><span class="logo">▲</span><b>Life OS</b></span><b class="hname" id="sideName"></b><span id="wx"></span><span class="chip hsave">Sparas i din webbläsare</span></div>
   </header>
 
   <div class="layout">
@@ -1143,7 +1143,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function tick(){
     var now=new Date();
-    $('now').textContent=now.toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     var h=now.getHours();
     var nm=store.get('lifeos-name','');
     var g = h<5 ? 'Natt' : h<7 ? 'Gryning' : h<11 ? 'Morgon' : h<17 ? 'Dag' : h<22 ? 'Kväll' : 'Natt';
