@@ -100,6 +100,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .fin-alloc b{font-variant-numeric:tabular-nums}
 .fin-add{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .fin-add input{flex:1 1 160px;min-width:0}
+.fin-tbl4{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto 28px}
 .bad{color:#f87171 !important}
 .addrow input[type=time]{flex:0 0 120px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -720,42 +721,43 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   function finFact(label,val,bad){ return '<div class="fin-fact"><span>'+label+'</span><b'+(bad?' class="bad"':'')+'>'+val+'</b></div>'; }
   function renderFin(){
     var root=$('fin-root'); if(!root) return;
-    // Förifyllda sparkategorier med namn från din lista, utan belopp
+    // Gamla budgetvärden tas bort: inkomsten är nu budgeten
+    var migrated=false;
+    FIN.cats.forEach(function(c){ if('b' in c){ delete c.b; migrated=true; } });
+    if(migrated) save('fin');
     if(!FIN.savings.length && !FIN.seededSavings){
       ['Buffert','Reservkonto','Resa','Investeringar / krypto'].forEach(function(n){ FIN.savings.push({n:n, goal:null, saved:null, m:null}); });
       FIN.seededSavings=true; save('fin');
     }
     var inc=+FIN.income||0;
     var spent=FIN.cats.reduce(function(s,c){return s+(+c.a||0)},0);
-    var budget=FIN.cats.reduce(function(s,c){return s+(+c.b||0)},0);
     var left=inc-spent;
     var alloc=FIN.savings.reduce(function(s,c){return s+(+c.m||0)},0);
     var notAlloc=left-alloc;
     var spentPct = inc ? Math.min(100, spent/inc*100) : 0;
     var h='';
-    h+='<div class="fin-row"><span>Inkomst per månad</span><input class="money" type="number" data-k="income" value="'+(FIN.income==null?'':FIN.income)+'" aria-label="Inkomst per månad (kr)"></div>';
+    h+='<div class="fin-row"><span>Inkomst per månad (budget)</span><input class="money" type="number" data-k="income" value="'+(FIN.income==null?'':FIN.income)+'" aria-label="Inkomst per månad (kr)"></div>';
     h+='<div class="fin-top">';
     h+='<div class="fin-ring">'+ring(spentPct,170,14,left<0?'#f87171':'#8b5cf6')+'<div class="fin-center"><b class="'+(left<0?'bad':'')+'">'+(inc?kr(left):'—')+'</b><span>kvar efter utgifter</span></div></div>';
     h+='<div class="fin-facts">';
     h+=finFact('Inkomst', inc?kr(inc):'—');
-    h+=finFact('Utgifter, faktiskt', kr(spent));
-    h+=finFact('Budget totalt', kr(budget));
+    h+=finFact('Utgifter hittills', kr(spent));
     h+=finFact('Fördelat till sparande', kr(alloc));
     h+=finFact('Kvar att fördela', inc?kr(notAlloc):'—', notAlloc<0);
     h+='</div></div>';
     // Utgifter
     h+='<h4 class="fin-h">Utgifter</h4>';
-    h+='<div class="fin-tbl fin-hd"><span>Kategori</span><span class="num">Budget</span><span class="num">Faktiskt</span><span class="num">Kvar</span><span></span></div>';
+    h+='<div class="fin-tbl fin-tbl4 fin-hd"><span>Kategori</span><span class="num">Totalt</span><span>Ny utgift</span><span></span><span></span></div>';
     FIN.cats.forEach(function(c,i){
-      var kv=(c.b==null||c.b==='')?null:(+c.b)-(+c.a||0);
-      h+='<div class="fin-tbl"><span>'+esc(c.n)+'</span>'+
-        '<input type="number" data-k="cb" data-i="'+i+'" value="'+(c.b==null?'':c.b)+'" aria-label="Budget '+esc(c.n)+'">'+
-        '<input type="number" data-k="ca" data-i="'+i+'" value="'+(c.a==null?'':c.a)+'" aria-label="Faktiskt '+esc(c.n)+'">'+
-        '<span class="num'+(kv!=null&&kv<0?' bad':'')+'">'+(kv==null?'—':kr(kv))+'</span>'+
+      h+='<div class="fin-tbl fin-tbl4"><span>'+esc(c.n)+'</span>'+
+        '<span class="num">'+kr(c.a)+'</span>'+
+        '<input type="number" data-exp="'+i+'" placeholder="kr" aria-label="Belopp till '+esc(c.n)+'">'+
+        '<button class="btn" type="button" data-act="addexp" data-i="'+i+'">Lägg till</button>'+
         '<button class="x" type="button" data-act="delcat" data-i="'+i+'" aria-label="Ta bort">×</button></div>';
     });
-    h+='<div class="fin-add"><input type="text" id="fin-name" placeholder="Kategori, t.ex. Boende" aria-label="Kategori"><input type="number" id="fin-budget" placeholder="Budget kr" aria-label="Budget kr"><button class="btn" type="button" data-act="addcat">Lägg till</button></div>';
-    // Sparande och fördelning
+    h+='<div class="fin-tbl fin-tbl4"><span><b>Summa utgifter</b></span><span class="num"><b>'+kr(spent)+'</b></span><span></span><span></span><span></span></div>';
+    h+='<div class="fin-add"><input type="text" id="fin-name" placeholder="Ny kategori, t.ex. Boende" aria-label="Kategori"><button class="btn" type="button" data-act="addcat">Lägg till kategori</button></div>';
+    // Sparande
     h+='<h4 class="fin-h">Sparande</h4>';
     h+='<div class="fin-tbl fin-hd"><span>Sparkategori</span><span class="num">Mål</span><span class="num">Sparat</span><span class="num">Per månad</span><span></span></div>';
     FIN.savings.forEach(function(sv,i){
@@ -775,8 +777,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     root.addEventListener('change',function(e){
       var t=e.target, k=t.getAttribute('data-k'), i=+t.getAttribute('data-i'), v=t.value;
       if(k==='income'){ FIN.income=parseFloat(v)||null; }
-      else if(k==='cb'){ FIN.cats[i].b=(v===''?null:parseFloat(v)); }
-      else if(k==='ca'){ FIN.cats[i].a=parseFloat(v)||0; }
       else if(k==='sg'){ FIN.savings[i].goal=parseFloat(v)||null; }
       else if(k==='ss'){ FIN.savings[i].saved=parseFloat(v)||null; }
       else if(k==='sm'){ FIN.savings[i].m=parseFloat(v)||null; }
@@ -786,9 +786,13 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     root.addEventListener('click',function(e){
       var btn=e.target.closest('[data-act]'); if(!btn) return;
       var act=btn.getAttribute('data-act'), i=+btn.getAttribute('data-i');
-      if(act==='addcat'){
+      if(act==='addexp'){
+        var inp=root.querySelector('input[data-exp="'+i+'"]');
+        var amt=parseFloat(inp.value); if(!amt) return;
+        FIN.cats[i].a=(+FIN.cats[i].a||0)+amt;
+      } else if(act==='addcat'){
         var n=root.querySelector('#fin-name').value.trim(); if(!n) return;
-        var bv=root.querySelector('#fin-budget').value; FIN.cats.push({n:n, b:(bv===''?null:parseFloat(bv)), a:0});
+        FIN.cats.push({n:n, a:0});
       } else if(act==='delcat'){ FIN.cats.splice(i,1); }
       else if(act==='addsav'){
         var sn=root.querySelector('#fin-sname').value.trim(); if(!sn) return;
