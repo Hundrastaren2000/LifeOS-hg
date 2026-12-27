@@ -184,6 +184,22 @@ html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:
 .figure svg .hl{fill:rgba(255,255,255,.14);stroke:none}
 .figure svg .shade{fill:rgba(20,8,40,.38);stroke:none}
 @keyframes flow{to{stroke-dashoffset:-160}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate3d(-2%,-1.5%,0) scale(1.06)}to{transform:translate3d(2%,1.5%,0) scale(1.1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.cat.enter{animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards}
+.cat.enter:nth-child(2){animation-delay:.07s}
+.cat.enter:nth-child(3){animation-delay:.14s}
+.cat.enter:nth-child(4){animation-delay:.21s}
+.cat.enter:nth-child(5){animation-delay:.28s}
+.cat.enter:nth-child(6){animation-delay:.35s}
+.cat.enter:nth-child(7){animation-delay:.42s}
+.cat.enter:nth-child(8){animation-delay:.49s}
+.cat:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.6);box-shadow:0 18px 50px rgba(139,92,246,.28)}
+.cat svg{filter:drop-shadow(0 0 6px rgba(139,92,246,.55))}
+body::before{animation:drift 26s ease-in-out infinite alternate}
+.bodycard .figure{animation:bob 7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Bakgrund och genomskinliga rutor */
 html{background:var(--bg)}
@@ -488,9 +504,10 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function renderTiles(){
     var box=$('cats'); box.innerHTML='';
+    var anim=!renderTiles.done; renderTiles.done=true;
     TILES.forEach(function(id){
       var s=tileInfo(id);
-      var b=el('button','cat'); b.type='button';
+      var b=el('button','cat'+(anim?' enter':'')); b.type='button';
       var top=el('div','top');
       top.appendChild(el('span','ico',ICON[id]));
       top.appendChild(el('h4',null,TITLE[id]));
