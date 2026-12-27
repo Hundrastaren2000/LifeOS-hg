@@ -134,7 +134,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .tgtimes{position:relative}
 .tgtl{position:absolute;left:0;font-size:10px;color:var(--muted);transform:translateY(-6px);font-variant-numeric:tabular-nums}
 .tgtl:first-child{transform:none}
-.tghl{position:absolute;left:46px;right:0;height:1px;background:rgba(196,181,253,.10);pointer-events:none}
+.tghl{position:absolute;left:0;right:0;height:1px;background:rgba(196,181,253,.10);pointer-events:none}
 .tgcol{position:relative;border-left:1px solid var(--line);background-image:none}
 .tev{position:absolute;box-sizing:border-box;background:rgba(139,92,246,.24);border-left:3px solid var(--accent);border-radius:6px;padding:3px 6px;font-size:11px;line-height:1.25;overflow:hidden;color:var(--text)}
 .tev b{display:block;font-size:10px;color:#c4b5fd;font-variant-numeric:tabular-nums}
@@ -247,8 +247,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .home-view #card-kal .addrow,.home-view #card-kal .notes,.home-view #card-kal .catpick,.home-view #l-kal{display:none}
 .home-view #calBody .cell{min-height:clamp(40px,6vh,56px);border-color:transparent;background:transparent}
 .home-view #calBody .cell.today{background:transparent;border-color:transparent}
-.home-view #calBody .tgcol{border:1px solid var(--line);border-radius:10px;background-image:repeating-linear-gradient(to bottom,rgba(196,181,253,.07) 0 1px,transparent 1px var(--hh,22px))}
-.home-view .tghl{display:none}
+.home-view #calBody .tgcol{border:1px solid var(--line);border-radius:10px;background-image:none}
+.home-view .tghl{background:rgba(196,181,253,.07)}
   .bodycard{height:auto;align-self:stretch;min-height:0}
   .figure{min-height:0}
   .figure svg{max-height:100%}
@@ -915,7 +915,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var times=el('div','tgtimes'); times.style.height=DAYS_H+'px';
       for(var hh=0;hh<24;hh++){ if(HH<16 && hh%2) continue; var tl=el('div','tgtl',String(hh).padStart(2,'0')+':00'); tl.style.top=(hh*HH)+'px'; times.appendChild(tl); }
       grid.appendChild(times);
-      for(var hl=0;hl<24;hl++){ var ln=el('div','tghl'); ln.style.top=(hl*HH)+'px'; grid.appendChild(ln); }
       var nowD=new Date(); var nowMin=nowD.getHours()*60+nowD.getMinutes();
       for(var i=0;i<7;i++){
         var d=new Date(s); d.setDate(s.getDate()+i);
@@ -927,6 +926,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         if(untimedCount>3) ac.appendChild(el('span','muted','+'+(untimedCount-3)+' till'));
         allRow.appendChild(ac);
         var col=el('div','tgcol'); col.style.height=DAYS_H+'px';
+        for(var hl=0;hl<24;hl++){ var ln=el('div','tghl'); ln.style.top=(hl*HH)+'px'; col.appendChild(ln); }
         var timed=items.filter(function(x){return x.tm}).map(function(x){
           var st=minsOf(x.tm), en=x.te? minsOf(x.te) : st+60; if(en<=st) en=st+60; return {x:x,st:st,en:en};
         }).sort(function(a,b){return a.st-b.st});
