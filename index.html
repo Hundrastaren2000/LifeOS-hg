@@ -232,7 +232,10 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   .right{min-height:0;height:100%;grid-template-rows:auto minmax(0,1fr);overflow:hidden;align-content:stretch}
   #overview{min-height:0;align-self:stretch}
   .tiles{align-content:start}
-  .cat{aspect-ratio:auto;height:clamp(96px,24vh,170px)}
+  .cat{aspect-ratio:auto;height:clamp(150px,28vh,210px);padding:14px}
+  .cat .sub{display:none}
+  .cat .pv:nth-child(n+3){display:none}
+  .cat .big{font-size:clamp(20px,1.8vw,28px)}
   #right > .card{min-height:0;overflow:hidden}
   #card-kal{display:flex;flex-direction:column;min-height:0}
   #calBody{flex:none;display:flex;flex-direction:column}
@@ -360,6 +363,7 @@ body:not(.home-view) #right{padding-top:12px}
 .canvas{position:relative}
 .kropp-view .layout{grid-template-columns:200px minmax(0,1fr)}
 #right > section[data-cat="kropp"]{overflow:auto!important;display:block}
+#right > section[data-cat="eko"]{overflow-y:auto!important;overflow-x:hidden!important;display:block}
 .kr-top{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
 .kr-fig .figure{min-height:0;height:380px}
 .kr-fig svg{height:100%}
