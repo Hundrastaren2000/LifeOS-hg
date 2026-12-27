@@ -444,6 +444,7 @@ body:not(.home-view) #right{padding-top:12px}
 #kr-wchart svg,#b-wchart svg{width:100%;display:block}
 .bwbox{grid-column:1/-1}
 .bwbox .kr-wlab{font-size:11px;margin-bottom:4px}
+.kr-wtop{position:relative}
 .kr-wtop #kr-wchart{margin-top:8px}
 .kr-wtophead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .kr-wgoal{text-align:right}
@@ -1607,6 +1608,33 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     return d;
   }
   function fmtDay(s){ var p=s.split('-'); return (+p[2])+' '+MONTHS[+p[1]-1].slice(0,3); }
+  // Planerad-vikt-pillret placeras så att bokstaven "n" i "Planerad" står på den gröna Idag-linjen, och linjen går upp till pillret
+  function alignIdagPill(lab, box, tx, PT){
+    var card=lab.closest('.kbx'), pill=lab.querySelector('span'), svg=box.querySelector('svg');
+    if(!card||!pill||!svg) return;
+    if(!card.__alignRO && window.ResizeObserver){
+      card.__alignRO=new ResizeObserver(function(){ var a=card.__alignArgs; if(a) alignIdagPill(a[0],a[1],a[2],a[3]); });
+      card.__alignRO.observe(card);
+    }
+    card.__alignArgs=[lab,box,tx,PT];
+    var old=card.querySelector('.kr-idaglink'); if(old) old.remove();
+    pill.style.position='relative'; pill.style.left='0px';
+    (function(){
+      var sr=svg.getBoundingClientRect(); if(!sr.width) return;
+      var W=svg.viewBox.baseVal.width||sr.width, s=sr.width/W;
+      var idagX=sr.left+tx*s;
+      var tn=pill.firstChild; if(!tn||tn.nodeType!==3) return;
+      var rg=document.createRange(); rg.setStart(tn,3); rg.setEnd(tn,4);
+      var nr=rg.getBoundingClientRect(), nC=(nr.left+nr.right)/2;
+      pill.style.left=(idagX-nC)+'px';
+      var pr=pill.getBoundingClientRect(), cr=card.getBoundingClientRect();
+      var il=svg.querySelector('line[stroke="rgba(52,211,153,.5)"]'); var ir=il? il.getBoundingClientRect() : null;
+      var top=pr.bottom-cr.top, bottom=(ir? ir.top : sr.top+PT*s)-cr.top; if(ir) idagX=ir.left+ir.width/2;
+      var ln=document.createElement('div'); ln.className='kr-idaglink';
+      ln.style.cssText='position:absolute;pointer-events:none;width:1px;background:rgba(52,211,153,.5);left:'+(idagX-cr.left)+'px;top:'+top+'px;height:'+Math.max(0,bottom-top)+'px';
+      card.appendChild(ln);
+    })();
+  }
   function drawWeight(boxId,labId,H){
     var box=$(boxId), lab=$(labId); if(!box||!lab) return;
     if(!weightResize){ weightResize=true; var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(renderWeightChart,150); }); }
@@ -1682,6 +1710,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     if(expected!=null) parts.push('<span>Planerad vikt <b>'+expected.toFixed(1)+' kg</b>'+(last!=null? ' ('+((last-expected)>=0?'+':'')+(last-expected).toFixed(1)+')' : '')+'</span>');
     if(reversed) parts.push('<span class="wwarn">Måldatum ska vara efter startdatum</span>');
     lab.innerHTML = parts.join('');
+    if(labId==='kr-wlab') alignIdagPill(lab, box, parseFloat(tx), PT);
   }
   function initGoals(){
     var G=BODY.goals||{};
