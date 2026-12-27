@@ -217,7 +217,20 @@ html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,2
 .kr-charts small{font-size:11px}
 .kr-apple{margin-top:18px;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px}
 .kr-apple .row{font-size:13px}
-@media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals{grid-template-columns:1fr}}
+@media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals,.kr-hub{grid-template-columns:1fr}.kr-center{display:none}}
+.kr-hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:440px}
+.kr-center{position:relative;min-height:440px}
+.kr-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.42;pointer-events:none;z-index:0}
+.kr-bg .figure{min-height:0;height:100%;width:100%}
+.kr-bg .figure svg{height:100%;max-height:440px}
+.kr-col{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;justify-content:center}
+.kbx{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:rgba(20,16,36,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.kbx small{font-size:11px;color:var(--muted)}
+.kbx .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+.kbx .v small{font-size:12px;font-weight:500}
+.kbx .g{font-size:11px;color:var(--muted)}
+.kbx .mini{display:flex;align-items:center;gap:12px}
+.kr-goalsbox{margin-top:16px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:rgba(20,16,36,.6)}
 
 /* Body dialog */
 dialog{background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 0 60px rgba(139,92,246,.25)}
@@ -289,25 +302,21 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       </section>
       <section class="card wide" data-cat="kropp" hidden>
         <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><button class="btn" id="kr-reg" type="button">Registrera</button></div>
-        <div class="kr-top">
-          <div class="kr-fig"><div class="figure"><svg viewBox="0 0 200 420" aria-hidden="true"></svg></div></div>
-          <div class="kr-std">
-            <div class="row"><span>Vikt</span><span data-k="vikt">—</span></div>
-            <div class="row"><span>Kcal idag</span><span data-k="kcal">—</span></div>
-            <div class="row"><span>Protein idag</span><span data-k="prot">—</span></div>
-            <div class="row"><span>Sömn senaste natt</span><span data-k="sleep">—</span></div>
-            <div class="row"><span>Pass denna vecka</span><span data-k="gym">—</span></div>
-            <div class="row"><span>Steg senast</span><span data-k="steps">—</span></div>
-            <div class="kr-goals">
-              <label>Kcal-mål<input type="number" id="g-kcal"></label>
-              <label>Protein-mål (g)<input type="number" id="g-prot"></label>
-              <label>Sömn-mål (h)<input type="number" step="0.5" id="g-sleep"></label>
-              <label>Pass per vecka<input type="number" id="g-gym"></label>
-              <label>Stegmål<input type="number" id="g-steps"></label>
-            </div>
+        <div class="kr-hub">
+          <div class="kr-col" id="kr-left"></div>
+          <div class="kr-center"><div class="kr-bg"><div class="figure"><svg viewBox="0 0 200 420" aria-hidden="true"></svg></div></div></div>
+          <div class="kr-col" id="kr-right"></div>
+        </div>
+        <div class="kr-goalsbox">
+          <b>Mål</b>
+          <div class="kr-goals">
+            <label>Kcal-mål<input type="number" id="g-kcal"></label>
+            <label>Protein-mål (g)<input type="number" id="g-prot"></label>
+            <label>Sömn-mål (h)<input type="number" step="0.5" id="g-sleep"></label>
+            <label>Pass per vecka<input type="number" id="g-gym"></label>
+            <label>Stegmål<input type="number" id="g-steps"></label>
           </div>
         </div>
-        <div class="kr-rings" id="kr-rings"></div>
         <div class="kr-charts">
           <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
           <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div></div>
@@ -320,10 +329,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     <aside class="card bodycard" id="bodyBtn" role="button" tabindex="0" aria-label="Öppna kropp: kost, träning, Apple Hälsa, vikt">
       <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><span class="chip">Tryck</span></div>
       <div class="figure">
-        <span class="hot" style="top:10%;left:4%">Kost</span>
-        <span class="hot" style="top:34%;right:2%">Träning</span>
-        <span class="hot" style="bottom:26%;left:2%">Apple Hälsa</span>
-        <span class="hot" style="bottom:4%;right:4%">Vikt</span>
         <svg viewBox="0 0 200 420" aria-hidden="true"></svg>
       </div>
       <div class="bgraph"><div><small>Vikt</small><div class="sp" id="bspark"></div></div><div><small>Kcal, senaste 7 dagarna</small><div class="sp" id="bbars"></div></div></div>
@@ -692,15 +697,20 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     return arr.length? arr.filter(function(e){return e.done}).length/arr.length*100 : null;
   }
 
+  function kbox(label, val, goal, unit){
+    var pct = (goal>0 && val!=null) ? Math.min(100, val/goal*100) : null;
+    var shown = val==null ? '—' : (Math.round(val*10)/10);
+    return '<div class="kbx"><small>'+label+'</small><div class="mini">'+ring(pct,56,6)+'<div><div class="v">'+shown+(unit?' <small>'+unit+'</small>':'')+'</div><div class="g">'+(goal>0?'av '+goal+' '+unit:'inget mål')+'</div></div></div></div>';
+  }
   function kring(label, val, goal, unit){
     var pct = (goal>0 && val!=null) ? Math.min(100, val/goal*100) : null;
     var shown = val==null ? '—' : (Math.round(val*10)/10);
     return '<div class="kring"><div class="kbox">'+ring(pct,120,8)+'<div class="klab"><b>'+shown+'</b><span>'+(goal>0?'av '+goal+' '+unit:'inget mål')+'</span></div></div><small class="muted">'+label+'</small></div>';
   }
   function renderKropp(){
-    if(!$('kr-rings')) return;
+    if(!$('kr-left')) return;
     var kf=document.querySelector('#kr-fig, .kr-fig .figure svg');
-    var src=document.querySelector('#bodyBtn .figure svg'), dst=document.querySelector('.kr-fig .figure svg');
+    var src=document.querySelector('#bodyBtn .figure svg'), dst=document.querySelector('.kr-bg .figure svg');
     if(src && dst && !dst.innerHTML) dst.innerHTML=src.innerHTML;
     var G=BODY.goals||{};
     var sum=function(arr,f){return arr.reduce(function(s,e){return s+(+e[f]||0)},0)};
@@ -722,7 +732,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     setK('sleep', sleep==null?'—':sleep+' h');
     setK('gym', gym);
     setK('steps', sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—');
-    $('kr-rings').innerHTML = kring('Kcal idag',kcal,+G.kcal,'kcal')+kring('Protein idag',prot,+G.prot,'g')+kring('Sömn senaste natt',sleep,+G.sleep,'h')+kring('Pass denna vecka',gym,+G.gym,'pass');
+    $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
+    $('kr-right').innerHTML = '<div class="kbx"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Startvikt och mål under Mål</div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+'<div class="kbx"><small>Steg senast</small><div class="v">'+(sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—')+'</div></div>';
     $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
     $('kr-kbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')}),300,56);
