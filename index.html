@@ -195,6 +195,30 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 dialog{background:rgba(23,18,39,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,246,.08),transparent 60%),var(--bg)}
 
+/* Kropp och hälsa: egen sida */
+.kropp-view .bodycard{display:none}
+.kropp-view .layout{grid-template-columns:200px minmax(0,1fr)}
+#right > section[data-cat="kropp"]{overflow:auto!important;display:block}
+.kr-top{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
+.kr-fig .figure{min-height:0;height:380px}
+.kr-fig svg{height:100%}
+.kr-goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kr-goals label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.kr-goals input{max-width:none}
+.kr-std .row span:last-child{font-variant-numeric:tabular-nums}
+.kr-rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.kring{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.kbox{position:relative;width:120px;height:120px}
+.kbox svg{position:absolute;inset:0}
+.klab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.klab b{font-size:18px;font-variant-numeric:tabular-nums}
+.klab span{font-size:11px;color:var(--muted)}
+.kr-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.kr-charts small{font-size:11px}
+.kr-apple{margin-top:18px;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px}
+.kr-apple .row{font-size:13px}
+@media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals{grid-template-columns:1fr}}
+
 /* Body dialog */
 dialog{background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 0 60px rgba(139,92,246,.25)}
 dialog::backdrop{background:rgba(5,4,12,.75)}
@@ -262,6 +286,34 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
             <div class="bar"><i id="fin-sbar" style="width:0%"></i></div>
           </div>
         </div>
+      </section>
+      <section class="card wide" data-cat="kropp" hidden>
+        <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><button class="btn" id="kr-reg" type="button">Registrera</button></div>
+        <div class="kr-top">
+          <div class="kr-fig"><div class="figure"><svg viewBox="0 0 200 420" aria-hidden="true"></svg></div></div>
+          <div class="kr-std">
+            <div class="row"><span>Vikt</span><span data-k="vikt">—</span></div>
+            <div class="row"><span>Kcal idag</span><span data-k="kcal">—</span></div>
+            <div class="row"><span>Protein idag</span><span data-k="prot">—</span></div>
+            <div class="row"><span>Sömn senaste natt</span><span data-k="sleep">—</span></div>
+            <div class="row"><span>Pass denna vecka</span><span data-k="gym">—</span></div>
+            <div class="row"><span>Steg senast</span><span data-k="steps">—</span></div>
+            <div class="kr-goals">
+              <label>Kcal-mål<input type="number" id="g-kcal"></label>
+              <label>Protein-mål (g)<input type="number" id="g-prot"></label>
+              <label>Sömn-mål (h)<input type="number" step="0.5" id="g-sleep"></label>
+              <label>Pass per vecka<input type="number" id="g-gym"></label>
+              <label>Stegmål<input type="number" id="g-steps"></label>
+            </div>
+          </div>
+        </div>
+        <div class="kr-rings" id="kr-rings"></div>
+        <div class="kr-charts">
+          <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
+          <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div></div>
+          <div><small class="muted">Sömn, senaste 7 dagarna</small><div class="sp" id="kr-sbars"></div></div>
+        </div>
+        <div class="kr-apple"><b>Apple Hälsa</b> <span class="muted">Kopplas in senare. Tills dess visas manuellt inlagda värden.</span><div id="kr-apple-list"></div></div>
       </section>
     </div>
 
@@ -362,7 +414,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   };
 
   var LISTS=['kal','stu','job','dag','mal','soc','yr'];
-  var TITLE={kal:'Kalender',stu:'Studier',job:'Jobb',dag:'2do',mal:'Mål',soc:'Socialt',yr:'Kommande viktiga datum',eko:'Ekonomi'};
+  var TITLE={kal:'Kalender',stu:'Studier',job:'Jobb',dag:'2do',mal:'Mål',soc:'Socialt',yr:'Kommande viktiga datum',eko:'Ekonomi',kropp:'Kropp och hälsa'};
   var ICON={kal:'▦',stu:'✎',job:'▣',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
   var TILES=['kal','stu','job','dag','mal','soc','eko','yr'];
   var DATA={};
@@ -430,6 +482,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function showCard(id){
     cur=id;
+    document.body.classList.toggle('kropp-view', id==='kropp');
     $('overview').hidden=!!id;
     $('backbar').hidden=!id;
     $('catName').textContent=id?TITLE[id]:'';
@@ -639,6 +692,57 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     return arr.length? arr.filter(function(e){return e.done}).length/arr.length*100 : null;
   }
 
+  function kring(label, val, goal, unit){
+    var pct = (goal>0 && val!=null) ? Math.min(100, val/goal*100) : null;
+    var shown = val==null ? '—' : (Math.round(val*10)/10);
+    return '<div class="kring"><div class="kbox">'+ring(pct,120,8)+'<div class="klab"><b>'+shown+'</b><span>'+(goal>0?'av '+goal+' '+unit:'inget mål')+'</span></div></div><small class="muted">'+label+'</small></div>';
+  }
+  function renderKropp(){
+    if(!$('kr-rings')) return;
+    var kf=document.querySelector('#kr-fig, .kr-fig .figure svg');
+    var src=document.querySelector('#bodyBtn .figure svg'), dst=document.querySelector('.kr-fig .figure svg');
+    if(src && dst && !dst.innerHTML) dst.innerHTML=src.innerHTML;
+    var G=BODY.goals||{};
+    var sum=function(arr,f){return arr.reduce(function(s,e){return s+(+e[f]||0)},0)};
+    var tod=BODY.log.filter(function(e){return e.d===TODAY});
+    var hasK=tod.some(function(e){return e.kcal!==undefined&&e.kcal!==''});
+    var hasP=tod.some(function(e){return e.prot!==undefined&&e.prot!==''});
+    var kcal=hasK?sum(tod,'kcal'):null, prot=hasP?sum(tod,'prot'):null;
+    var sorted=BODY.log.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    var ws=sorted.filter(function(e){return e.sleep!==undefined&&e.sleep!==''});
+    var sleep=ws.length?+ws[ws.length-1].sleep:null;
+    var wk=startOfWeek(today), wke=new Date(wk); wke.setDate(wk.getDate()+6);
+    var gym=BODY.log.filter(function(e){return e.train && e.d>=key(wk) && e.d<=key(wke)}).length;
+    var kg=sorted.filter(function(e){return e.kg!==undefined&&e.kg!==''});
+    var sp=sorted.filter(function(e){return e.steps!==undefined&&e.steps!==''});
+    var setK=function(k,v){ var n=document.querySelector('[data-k="'+k+'"]'); if(n) n.textContent=v; };
+    setK('vikt', kg.length? kg[kg.length-1].kg+' kg' : '—');
+    setK('kcal', kcal==null?'—':kcal);
+    setK('prot', prot==null?'—':prot+' g');
+    setK('sleep', sleep==null?'—':sleep+' h');
+    setK('gym', gym);
+    setK('steps', sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—');
+    $('kr-rings').innerHTML = kring('Kcal idag',kcal,+G.kcal,'kcal')+kring('Protein idag',prot,+G.prot,'g')+kring('Sömn senaste natt',sleep,+G.sleep,'h')+kring('Pass denna vecka',gym,+G.gym,'pass');
+    $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
+    var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
+    $('kr-kbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')}),300,56);
+    $('kr-sbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'sleep')}),300,56);
+    var ap=sorted.filter(function(e){ return (e.steps!==undefined&&e.steps!=='') || (e.sleep!==undefined&&e.sleep!=='') || (e.hr!==undefined&&e.hr!=='') }).slice(-5).reverse();
+    $('kr-apple-list').innerHTML = ap.length ? ap.map(function(e){ return '<div class="row">'+shortDate(e.d)+' · '+(e.steps?e.steps+' steg':'')+(e.sleep?' · sömn '+e.sleep+' h':'')+(e.hr?' · puls '+e.hr:'')+'</div>' }).join('') : '<div class="muted">Inga värden inlagda än.</div>';
+  }
+  function initGoals(){
+    var G=BODY.goals||{};
+    [['g-kcal','kcal'],['g-prot','prot'],['g-sleep','sleep'],['g-gym','gym'],['g-steps','steps']].forEach(function(p){
+      var inp=$(p[0]); if(!inp) return;
+      inp.value = G[p[1]]==null ? '' : G[p[1]];
+      inp.addEventListener('change',function(){
+        BODY.goals = BODY.goals || {};
+        BODY.goals[p[1]] = parseFloat(this.value) || null;
+        save('body'); renderKropp();
+      });
+    });
+  }
+
   function renderSide(){
     var s=startOfWeek(today), e=new Date(s); e.setDate(s.getDate()+6);
     var a=key(s), b=key(e);
@@ -651,6 +755,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
 
   function renderAll(){
+    renderKropp();
     renderSide();
     renderTiles();
     LISTS.forEach(function(id){ renderList(id) });
@@ -700,7 +805,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var b=el('button','navbtn'); b.type='button'; b.setAttribute('data-nav', n.id===null?'':n.id);
     b.appendChild(el('span','ni', n.id===null?'⌂':ICON[n.id]));
     b.appendChild(el('span',null,n.label));
-    b.addEventListener('click',function(){ if(n.id==='kropp'){ openHub(); return; } if(n.id==='settings'){ openSettings(); return; } showCard(n.id); });
+    b.addEventListener('click',function(){ if(n.id==='settings'){ openSettings(); return; } showCard(n.id); });
     $('side').appendChild(b);
   });
 
@@ -743,7 +848,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   // Snurra figuren: dra åt sidan, så vrider den sig. Den återgår långsamt till framsidan.
   (function turnFigure(){
-    var box=document.querySelector('.figure'), svg=box && box.querySelector('svg'), card=$('bodyBtn');
+    var box=document.querySelector('#bodyBtn .figure'), svg=box && box.querySelector('svg'), card=$('bodyBtn');
     if(!box || !svg) return;
     var ang=0, down=false, lastX=0, moved=false;
     function apply(){ var s=Math.max(0.3,Math.abs(Math.cos(ang))); svg.style.transform='scaleX('+s.toFixed(3)+')'; }
@@ -762,9 +867,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   })();
   $('bodyBtn').addEventListener('click',function(){
     if(this.getAttribute('data-drag')==='1'){ this.setAttribute('data-drag','0'); return; }
-    openHub();
+    showCard('kropp');
   });
-  $('bodyBtn').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); openHub()}});
+  $('bodyBtn').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); showCard('kropp')}});
   $('hubClose').addEventListener('click',function(){ hub.close?hub.close():hub.removeAttribute('open') });
   document.querySelectorAll('.tile').forEach(function(t){
     t.addEventListener('click',function(){
@@ -775,7 +880,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   // Kroppsfigur: muskulös siluett, streckade ringar (tvärsnitt) och rörliga banor
   (function drawBody(){
-    var svg=document.querySelector('.figure svg'); if(!svg) return;
+    var svg=document.querySelector('#bodyBtn .figure svg'); if(!svg) return;
     var rings='';
     [64,96,128,160,192,224,256,288,320,352,384].forEach(function(y){
       var rx = y<120?44 : y<200?52 : y<260?46 : y<340?34 : 28;
@@ -836,6 +941,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       '<g class="rings">'+rings+'</g>';
   })();
 
+  initGoals();
+  $('kr-reg').addEventListener('click',openHub);
   renderAll();
   showCard(null);
 })();
