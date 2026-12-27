@@ -158,6 +158,9 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   #calBody{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   #calBody .week{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
   #calBody .wd{min-height:0}
+  #calBody .month,#calBody .year{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;padding-right:4px}
+  #calBody .cell{aspect-ratio:auto;min-height:clamp(64px,10vh,96px)}
+  #card-kal .addrow{flex:0 0 auto}
   .bodycard{height:auto;align-self:stretch;min-height:0}
   .figure{min-height:0}
   .figure svg{max-height:100%}
