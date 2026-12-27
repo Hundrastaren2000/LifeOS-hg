@@ -1458,8 +1458,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       o.vals.forEach(function(v,i){
         if(v==null||!(v>0)) return;
         var x=L+i*slot+slot*0.2, w=slot*0.6, bh=(v-lo)/(hi-lo)*ph, y=T+ph-bh;
-        if(i===0) s+='<defs><linearGradient id="axBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#93c5fd"/></linearGradient></defs>';
-        s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#axBar)" style="filter:drop-shadow(0 0 3px rgba(59,130,246,.45))"/>';
+        if(i===0) s+='<defs><linearGradient id="axBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".5"/><stop offset="1" stop-color="#3b82f6" stop-opacity=".04"/></linearGradient></defs>';
+        s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#axBar)" stroke="rgba(147,197,253,.35)" stroke-width="1"/>';
         var cx=(x+w/2).toFixed(1);
         s+='<text x="'+cx+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#e9e5ff" font-variant-numeric="tabular-nums">'+o.label(v)+'</text>';
       });
