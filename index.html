@@ -1453,8 +1453,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     setK('steps', sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—');
     var stepsVal = sp.length ? +sp[sp.length-1].steps : null;
     var stepsPct = (+G.steps>0 && stepsVal!=null) ? stepsVal/(+G.steps)*100 : null;
-    $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Kolhydrater idag',carb,+G.carb,'g')+kbox('Fett idag',fat,+G.fat,'g')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
-    $('kr-right').innerHTML = '<div class="kbx kr-wtop"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg');
+    $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Kolhydrater idag',carb,+G.carb,'g')+kbox('Fett idag',fat,+G.fat,'g');
+    $('kr-right').innerHTML = '<div class="kbx kr-wtop"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
     $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
     $('kr-kbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')}),300,56);
