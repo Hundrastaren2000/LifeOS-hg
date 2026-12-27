@@ -1129,6 +1129,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     renderCal();
     renderFin();
     renderBody();
+    alignSky();
   }
 
   // Init
@@ -1154,6 +1155,16 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       if(changed) save(id);
     });
   }
+  function alignSky(){
+    var sky=document.querySelector('.sidecard.sky'), side=$('side'), tiles=$('cats'), cat=tiles && tiles.querySelector('.cat');
+    if(!sky || !side || !cat) return;
+    if(window.innerWidth>=1100 && window.innerHeight>=700){
+      var top=cat.getBoundingClientRect().top - side.getBoundingClientRect().top;
+      sky.style.marginTop=Math.max(0,top)+'px';
+      sky.style.height=cat.offsetHeight+'px';
+    } else { sky.style.marginTop=''; sky.style.height=''; }
+  }
+  window.addEventListener('resize',alignSky);
   function tick(){
     var now=new Date();
     var h=now.getHours();
