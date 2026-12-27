@@ -439,7 +439,9 @@ body:not(.home-view) #right{padding-top:12px}
 .kr-charts small{font-size:11px}
 .kr-charts > div{display:flex;flex-direction:column;min-width:0}
 .kr-charts > div > small{display:block;text-align:center;margin-bottom:6px}
-.kr-charts .sp{margin-top:0;height:64px;border-bottom:1px dashed rgba(196,181,253,.28)}
+.kr-charts .sp{margin-top:0;height:124px}
+.kr-charts .sp svg{width:100%;height:100%;display:block;overflow:visible}
+.ax-empty{font-size:12px;padding-top:40px;text-align:center}
 .sp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:4px;text-align:center;font-size:10px;color:var(--muted)}
 .kr-apple{margin-top:18px;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px}
 .kr-apple .row{font-size:13px}
@@ -587,8 +589,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         </details>
         <div class="kr-charts">
           <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
-          <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div><div class="sp-days" id="kr-kdays"></div></div>
-          <div><small class="muted">Sömn, senaste 7 dagarna</small><div class="sp" id="kr-sbars"></div><div class="sp-days" id="kr-sdays"></div></div>
+          <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div></div>
+          <div><small class="muted">Sömn, senaste 7 dagarna</small><div class="sp" id="kr-sbars"></div></div>
         </div>
         <div class="kr-free" id="kr-free"></div>
         <div class="kr-apple"><b>Apple Hälsa</b> <span class="muted">Kopplas in senare. Tills dess visas manuellt inlagda värden.</span><div id="kr-apple-list"></div></div>
@@ -1424,6 +1426,39 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       '<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="rgba(196,181,253,.12)" stroke-width="'+sw+'"/>'+
       (pct==null?'':'<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+(color||'url(#ringGrad)')+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+m+' '+m+')"/>')+'</svg>';
   }
+  // Diagram med y-axel (enheter) och 7 dagar under
+  function axisChart(o){
+    var W=320, H=124, L=58, R=8, T=12, B=20, pw=W-L-R, ph=H-T-B, n=o.vals.length, slot=pw/n;
+    var vals=o.vals.filter(function(v){return v!=null});
+    if(!vals.length) return '<div class="muted ax-empty">Ingen data den här veckan</div>';
+    var lo, hi, ticks=[];
+    if(o.type==='bar'){ lo=0; var mx=Math.max.apply(null, vals.concat([1])); var step=o.unit==='kcal'? (mx>2000?1000:500) : (mx>8?4:2); hi=Math.ceil(mx/step)*step; for(var t=0;t<=hi;t+=step) ticks.push(t); }
+    else { var mn=Math.min.apply(null,vals), mxv=Math.max.apply(null,vals); lo=Math.floor(mn-1); hi=Math.ceil(mxv+1); var st=Math.max(1, Math.round((hi-lo)/3)); for(var v=lo; v<=hi; v+=st) ticks.push(v); if(ticks[ticks.length-1]!==hi) ticks.push(hi); }
+    var Y=function(v){ return T+(1-(v-lo)/(hi-lo))*ph; };
+    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" class="axchart">';
+    ticks.forEach(function(t){
+      var y=Y(t).toFixed(1);
+      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(196,181,253,.12)"/>';
+      s+='<text x="'+(L-6)+'" y="'+(+y+3.5).toFixed(1)+'" text-anchor="end" font-size="9" fill="#8b8aa3">'+o.fmt(t)+' '+o.unit+'</text>';
+    });
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" stroke="rgba(196,181,253,.35)" stroke-dasharray="2 3"/>';
+    if(o.type==='bar'){
+      o.vals.forEach(function(v,i){
+        if(v==null||!(v>0)) return;
+        var x=L+i*slot+slot*0.2, w=slot*0.6, bh=(v-lo)/(hi-lo)*ph, y=T+ph-bh;
+        s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#lineGrad)"/>';
+        var cx=(x+w/2).toFixed(1);
+        if(bh>=16) s+='<text x="'+cx+'" y="'+(y+11).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#fff">'+o.label(v)+'</text>';
+        else s+='<text x="'+cx+'" y="'+(y-3).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="600" fill="#e9e5ff">'+o.label(v)+'</text>';
+      });
+    } else {
+      var P=[]; o.vals.forEach(function(v,i){ if(v!=null) P.push([L+i*slot+slot/2, Y(v)]); });
+      if(P.length>1) s+='<polyline points="'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+      P.forEach(function(p){ s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="#60a5fa" stroke="#dbeafe" stroke-width="1"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-7).toFixed(1)+'" text-anchor="middle" font-size="9" fill="#e9e5ff">'+o.label(o.vals[Math.round((p[0]-L-slot/2)/slot)])+'</text>'; });
+    }
+    o.days.forEach(function(d,i){ s+='<text x="'+(L+i*slot+slot/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="#8b8aa3">'+d+'</text>'; });
+    return s+'</svg>';
+  }
   function spark(vals, w, h){
     var pts=vals.filter(function(v){return v!=null && !isNaN(v)});
     if(pts.length<2) return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><line x1="0" y1="'+h/2+'" x2="'+w+'" y2="'+h/2+'" stroke="rgba(196,181,253,.3)" stroke-dasharray="3 5"/></svg>';
@@ -1437,21 +1472,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var bh=(v/mx)*(h-4);
       return '<rect data-i="'+i+'" x="'+(i*bw+bw*0.2).toFixed(1)+'" y="'+(h-bh).toFixed(1)+'" width="'+(bw*0.6).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#lineGrad)"/>';
     }).join('')+'</svg>';
-  }
-  // Totalsumman per stapel skrivs i vit text inne i staplen (eller precis ovanför om staplen är för låg)
-  function barLabels(el, vals, fmt){
-    if(!el) return;
-    el.style.position='relative';
-    el.querySelectorAll('.bar-lbl').forEach(function(n){ n.remove(); });
-    var mx=Math.max.apply(null, vals.concat([1])), n=vals.length, H=56;
-    vals.forEach(function(v,i){
-      if(!(v>0)) return;
-      var bh=(v/mx)*(H-4), pct=bh/H*100;
-      var d=document.createElement('div'); d.className='bar-lbl'; d.textContent=fmt(v);
-      d.style.left=((i+0.5)/n*100)+'%';
-      d.style.bottom= bh>=18 ? 'calc('+pct.toFixed(2)+'% - 16px)' : 'calc('+pct.toFixed(2)+'% + 3px)';
-      el.appendChild(d);
-    });
   }
   function pctFor(id){
     if(id==='eko'){ var inc=+FIN.income||0; var sp=finSpent(curMonth()); return inc?Math.min(100,sp/inc*100):null; }
@@ -1513,17 +1533,16 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var stepsPct = (+G.steps>0 && stepsVal!=null) ? stepsVal/(+G.steps)*100 : null;
     $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Kolhydrater idag',carb,+G.carb,'g')+kbox('Fett idag',fat,+G.fat,'g');
     $('kr-right').innerHTML = '<div class="kbx kr-wtop"><div class="kr-wtophead"><div><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div></div><div class="kr-wgoal"><small>Mål</small><div class="v">'+(G.targetKg!=null&&G.targetKg!==''? G.targetKg+' <small>kg</small>' : '—')+'</div><div class="g">'+(G.targetDate? fmtDay(G.targetDate) : 'inget måldatum')+'</div></div></div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
-    $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
-    var kv=days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')});
-    var sv=days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'sleep')});
-    $('kr-kbars').innerHTML = bars(kv,300,56);
-    barLabels($('kr-kbars'), kv, function(v){ return Math.round(v); });
-    $('kr-sbars').innerHTML = bars(sv,300,56);
-    var WD=['sön','mån','tis','ons','tors','fre','lör'];
-    var dayRow=function(id){ var el=$(id); if(!el) return; el.innerHTML=days.map(function(k){ var p=k.split('-'); return '<span>'+WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()]+'</span>'; }).join(''); };
-    dayRow('kr-kdays'); dayRow('kr-sdays');
-    barLabels($('kr-sbars'), sv, function(v){ return (Math.round(v*10)/10)+' h'; });
+    var dayVal=function(k,f){ var v=null; BODY.log.forEach(function(x){ if(x.d!==k||x[f]===undefined||x[f]==='') return; v = f==='kg' ? +x[f] : (v==null?0:v)+(+x[f]); }); return v; };
+    var kv=days.map(function(k){return dayVal(k,'kcal')});
+    var sv=days.map(function(k){return dayVal(k,'sleep')});
+    var wv=days.map(function(k){return dayVal(k,'kg')});
+    var DN=['sön','mån','tis','ons','tors','fre','lör'];
+    var dl=days.map(function(k){ var p=k.split('-'); return DN[new Date(+p[0],+p[1]-1,+p[2]).getDay()]; });
+    $('kr-wspark').innerHTML = axisChart({vals:wv, days:dl, type:'line', unit:'kg', fmt:function(v){return (Math.round(v*10)/10)+''}, label:function(v){return (Math.round(v*10)/10)+''}});
+    $('kr-kbars').innerHTML = axisChart({vals:kv, days:dl, type:'bar', unit:'kcal', fmt:function(v){return Math.round(v)+''}, label:function(v){return Math.round(v)+''}});
+    $('kr-sbars').innerHTML = axisChart({vals:sv, days:dl, type:'bar', unit:'h', fmt:function(v){return (Math.round(v*10)/10)+''}, label:function(v){return (Math.round(v*10)/10)+' h'}});
     var ap=sorted.filter(function(e){ return (e.steps!==undefined&&e.steps!=='') || (e.sleep!==undefined&&e.sleep!=='') || (e.hr!==undefined&&e.hr!=='') }).slice(-5).reverse();
     $('kr-apple-list').innerHTML = ap.length ? ap.map(function(e){ return '<div class="row">'+shortDate(e.d)+' · '+(e.steps?e.steps+' steg':'')+(e.sleep?' · sömn '+e.sleep+' h':'')+(e.hr?' · puls '+e.hr:'')+'</div>' }).join('') : '<div class="muted">Inga värden inlagda än.</div>';
   }
