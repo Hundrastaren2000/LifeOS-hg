@@ -236,10 +236,12 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   #calBody .cell{aspect-ratio:auto;min-height:clamp(64px,10vh,96px)}
   #card-kal .addrow{flex:0 0 auto}
 .home-view .tgtl,.home-view .tev,.home-view .tgnow{visibility:hidden}
-.home-view #card-kal{cursor:pointer;min-height:min(62vh,640px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.home-view #card-kal{cursor:pointer;min-height:0;transition:transform .2s,border-color .2s,box-shadow .2s}
 .home-view #card-kal:hover,.home-view #card-kal:focus-visible{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 0 40px rgba(139,92,246,.25);outline:none}
 .home-view #card-kal .addrow,.home-view #card-kal .notes,.home-view #card-kal .catpick,.home-view #l-kal{display:none}
-.home-view #calBody .cell{min-height:clamp(70px,10vh,100px)}
+.home-view #calBody .cell{min-height:clamp(40px,6vh,56px);border-color:transparent;background:transparent}
+.home-view #calBody .cell.today{background:transparent;border-color:transparent}
+.home-view #calBody .tgcol{border-left-color:transparent;background-image:none}
   .bodycard{height:auto;align-self:stretch;min-height:0}
   .figure{min-height:0}
   .figure svg{max-height:100%}
@@ -739,7 +741,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       title.textContent=s.getDate()+' '+MONTHS[s.getMonth()]+' – '+e.getDate()+' '+MONTHS[e.getMonth()]+' '+e.getFullYear();
       var home=document.body.classList.contains('home-view');
       var kcr=$('card-kal').getBoundingClientRect();
-      var HH=Math.max(12,Math.min(home?26:40,Math.floor((window.innerHeight-kcr.top-(home?120:340))/24)));
+      var HH=Math.max(12,Math.min(home?12:40,Math.floor((window.innerHeight-kcr.top-(home?120:340))/24)));
       var DAYS_H=24*HH;
       var wrap=el('div','tgwrap');
       var head=el('div','tghead'); head.appendChild(el('div','tgcorner'));
