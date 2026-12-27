@@ -610,6 +610,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('catName').textContent=id?TITLE[id]:'';
     document.querySelectorAll('#right [data-cat]').forEach(function(s){ s.hidden = s.getAttribute('data-cat')!==id && !(id===null && s.getAttribute('data-cat')==='kal'); });
     document.body.classList.toggle('kal-view', id==='kal');
+    if(typeof alignSky==='function') requestAnimationFrame(alignSky);
     document.querySelectorAll('.navbtn').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-nav')||null)===(id||null)); });
     window.scrollTo(0,0);
   }
