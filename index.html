@@ -301,6 +301,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .svbtns{display:flex;gap:6px;justify-content:space-between}
 .svnew{justify-content:flex-start}
 .svnew input{min-width:0}
+.good{color:#34d399}
+.bad{color:#f87171}
 .uname{font-weight:700;font-size:14px;color:var(--text);margin-top:8px}
 .uname:empty{display:none}
 html{transition:background-color .6s}
@@ -1139,7 +1141,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function kr(n){ return (Math.round(+n||0)).toLocaleString('sv-SE')+' kr'; }
   function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function finFact(label,val,bad){ return '<div class="fin-fact"><span>'+label+'</span><b'+(bad?' class="bad"':'')+'>'+val+'</b></div>'; }
+  function finFact(label,val,bad,good){ return '<div class="fin-fact"><span>'+label+'</span><b'+(bad?' class="bad"':(good?' class="good"':''))+'>'+val+'</b></div>'; }
   function defaultDate(mk){ return mk===TODAY.slice(0,7) ? TODAY : mk+'-01'; }
   var svMenuOpen=null;
   function renderFin(){
@@ -1154,19 +1156,21 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     h+='<div class="fin-nav"><button class="ghost" type="button" data-act="prev" aria-label="Föregående månad">‹</button><span>'+monthLabel(mk)+'</span><button class="ghost" type="button" data-act="next" aria-label="Nästa månad">›</button></div>';
     h+='<div class="fin-row"><span>Inkomst per månad (budget)</span><input class="money" type="number" data-k="income" value="'+(FIN.income==null?'':FIN.income)+'" aria-label="Inkomst per månad (kr)"></div>';
     h+='<div class="fin-top">';
-    h+='<div class="fin-ring">'+ring(spentPct,170,14,left<0?'#f87171':'#8b5cf6')+'<div class="fin-center"><b class="'+(left<0?'bad':'')+'">'+(inc?kr(left):'—')+'</b><span>kvar denna månad</span></div></div>';
+    h+='<div class="fin-ring">'+ring(spentPct,170,14,left<0?'#f87171':'#8b5cf6')+'<div class="fin-center"><b class="'+(left<0?'bad':(inc?'good':''))+'">'+(inc?kr(left):'—')+'</b><span>kvar denna månad</span></div></div>';
     h+='<div class="fin-facts">';
-    h+=finFact('Inkomst', inc?kr(inc):'—');
-    h+=finFact('Utgifter denna månad', kr(spent));
-    h+=finFact('Sparat denna månad', kr(saved));
-    h+=finFact('Sparat totalt', kr(allSaved));
+    h+=finFact('Inkomst', inc?kr(inc):'—', false, !!inc);
+    h+=finFact('Utgifter denna månad', kr(spent), spent>0);
+    h+=finFact('Sparat denna månad', kr(saved), false, saved>0);
+    h+=finFact('Sparat totalt', kr(allSaved), false, allSaved>0);
     h+='</div></div>';
     // Utgifter
     h+='<h4 class="fin-h">Utgifter</h4>';
     h+='<div class="fin-tbl fin-tbl3 fin-hd"><span>Kategori</span><span class="num">Summa denna månad</span><span></span></div>';
     h+='<div class="fin-form">';
     h+='<input type="text" id="fx-cat" list="fx-cats" placeholder="Kategori (välj eller skriv ny)" aria-label="Kategori">';
-    h+='<datalist id="fx-cats">'+FIN.cats.map(function(c){return '<option value="'+esc(c.n)+'"></option>'}).join('')+'</datalist>';
+    h+='<datalist id="fx-cats">'+FIN.cats.map(function(c){return '<option value="'+esc(c.n)+'"></option>'}).join('')+'<option value="Sparande"></option></datalist>';
+    h+='<select id="fx-acc" hidden aria-label="Sparkonto">'+FIN.savings.map(function(sv){return '<option value="'+esc(sv.n)+'">'+esc(sv.n)+'</option>'}).join('')+'</select>';
+    h+='<select id="fx-src" hidden aria-label="Källa"><option value="lon">Från lön</option><option value="ovrigt">Övrigt</option></select>';
     h+='<input type="number" id="fx-amt" placeholder="Belopp kr" aria-label="Belopp">';
     h+='<input type="date" id="fx-date" value="'+defaultDate(mk)+'" aria-label="Datum">';
     h+='<input type="text" id="fx-note" placeholder="Notis (valfritt)" aria-label="Notis">';
@@ -1175,7 +1179,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var expList=FIN.exp.map(function(x,i){return {x:x,i:i}}).filter(function(o){return inMonth(o.x,mk)}).sort(function(a,b){return a.x.d<b.x.d?1:a.x.d>b.x.d?-1:0});
     if(!expList.length) h+='<div class="muted">Inga utgifter registrerade denna månad.</div>';
     expList.forEach(function(o){
-      h+='<div class="fin-entry"><span>'+shortDay(o.x.d)+'</span><span>'+esc(o.x.c)+(o.x.note?' · '+esc(o.x.note):'')+'</span><span class="num">'+kr(o.x.amt)+'</span><button class="x" type="button" data-act="delexp" data-i="'+o.i+'" aria-label="Ta bort">×</button></div>';
+      h+='<div class="fin-entry"><span>'+shortDay(o.x.d)+'</span><span>'+esc(o.x.c)+(o.x.note?' · '+esc(o.x.note):'')+'</span><span class="num bad">−'+kr(o.x.amt)+'</span><button class="x" type="button" data-act="delexp" data-i="'+o.i+'" aria-label="Ta bort">×</button></div>';
     });
     h+='</div>';
     h+='<div class="fin-form fin-catnew"><input type="text" id="fin-name" placeholder="Ny utgiftskategori, t.ex. Boende" aria-label="Ny kategori"><button class="btn" type="button" data-act="addcat">Lägg till kategori</button></div>';
@@ -1186,10 +1190,10 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var tot=finSavedTotal(sv.n);
       var pct = sv.goal ? Math.min(100,tot/sv.goal*100) : null;
       var col=PALETTE[i%PALETTE.length];
-      h+='<div class="svcard"><div class="svring">'+ring(pct,120,10,col)+'<div class="svc"><b>'+kr(tot)+'</b><span>'+(sv.goal?Math.round(pct)+'% av '+kr(sv.goal):'inget mål')+'</span></div></div>';
+      h+='<div class="svcard"><div class="svring">'+ring(pct,120,10,col)+'<div class="svc"><b class="'+(tot>0?'good':(tot<0?'bad':''))+'">'+kr(tot)+'</b><span>'+(sv.goal?Math.round(pct)+'% av '+kr(sv.goal):'inget mål')+'</span></div></div>';
       h+='<div class="svname">'+esc(sv.n)+'</div>';
       if(sv.due) h+='<div class="svdue">Förfaller '+esc(sv.due)+'</div>';
-      h+='<div class="svadd"><input type="number" data-svamt="'+i+'" placeholder="Belopp kr" aria-label="Belopp till '+esc(sv.n)+'"><select data-svsrc="'+i+'" aria-label="Källa"><option value="lon">Lön</option><option value="ovrigt">Övrigt</option></select><button class="btn" type="button" data-act="svadd" data-i="'+i+'">Lägg till</button><button class="x svmore" type="button" data-act="svmenu" data-i="'+i+'" aria-label="Inställningar">⋯</button></div>';
+      h+='<div class="svadd"><button class="x svmore" type="button" data-act="svmenu" data-i="'+i+'" aria-label="Inställningar">⋯</button></div>';
       if(svMenuOpen===i){
         h+='<div class="svedit" data-svedit="'+i+'">'+
           '<input type="text" data-f="name" value="'+esc(sv.n)+'" aria-label="Namn">'+
@@ -1211,7 +1215,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var savList=FIN.sav.map(function(x,i){return {x:x,i:i}}).sort(function(a,b){return a.x.d<b.x.d?1:a.x.d>b.x.d?-1:0}).slice(0,10);
     if(!savList.length) h+='<div class="muted">Inga insättningar än.</div>';
     savList.forEach(function(o){
-      h+='<div class="fin-entry"><span>'+shortDay(o.x.d)+'</span><span>'+esc(o.x.s)+' · '+srcLabel(o.x)+'</span><span class="num">'+kr(o.x.amt)+'</span><button class="x" type="button" data-act="delsavx" data-i="'+o.i+'" aria-label="Ta bort">×</button></div>';
+      h+='<div class="fin-entry"><span>'+shortDay(o.x.d)+'</span><span>'+esc(o.x.s)+' · '+srcLabel(o.x)+'</span><span class="num '+(o.x.amt<0?'bad':'good')+'">'+kr(o.x.amt)+'</span><button class="x" type="button" data-act="delsavx" data-i="'+o.i+'" aria-label="Ta bort">×</button></div>';
     });
     h+='</div>';
     var planSum=FIN.savings.reduce(function(s,sv){return s+(+sv.m||0)},0);
@@ -1230,6 +1234,12 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       else return;
       save('fin'); renderAll();
     });
+    root.addEventListener('input',function(e){
+      if(e.target.id!=='fx-cat') return;
+      var isSav=e.target.value.trim().toLowerCase()==='sparande';
+      var acc=root.querySelector('#fx-acc'), src=root.querySelector('#fx-src');
+      if(acc) acc.hidden=!isSav; if(src) src.hidden=!isSav;
+    });
     root.addEventListener('click',function(e){
       var btn=e.target.closest('[data-act]'); if(!btn) return;
       var act=btn.getAttribute('data-act'), i=+btn.getAttribute('data-i');
@@ -1240,7 +1250,15 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         var amt=parseFloat(root.querySelector('#fx-amt').value); if(!amt) return;
         var cname=(root.querySelector('#fx-cat').value||'').trim()||'Övrigt';
         if(!FIN.cats.some(function(c){return c.n===cname})) FIN.cats.push({n:cname});
-        FIN.exp.push({d:root.querySelector('#fx-date').value||defaultDate(mk), c:cname, amt:amt, note:root.querySelector('#fx-note').value.trim()});
+        var dateV=root.querySelector('#fx-date').value||defaultDate(mk), noteV=root.querySelector('#fx-note').value.trim();
+        if(cname.toLowerCase()==='sparande'){
+          var accEl=root.querySelector('#fx-acc'), srcEl2=root.querySelector('#fx-src');
+          if(!accEl || !accEl.value || !FIN.savings.length) return;
+          FIN.cats=FIN.cats.filter(function(c){return c.n!==cname});
+          FIN.sav.push({d:dateV, s:accEl.value, amt:amt, note:noteV, src:(srcEl2?srcEl2.value:'lon')});
+        } else {
+          FIN.exp.push({d:dateV, c:cname, amt:amt, note:noteV});
+        }
       }
       else if(act==='delexp'){ FIN.exp.splice(i,1); }
       else if(act==='addcat'){
