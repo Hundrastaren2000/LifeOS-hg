@@ -749,7 +749,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var s=startOfWeek(cursor), e=new Date(s); e.setDate(s.getDate()+6);
       title.textContent=s.getDate()+' '+MONTHS[s.getMonth()]+' – '+e.getDate()+' '+MONTHS[e.getMonth()]+' '+e.getFullYear();
       var home=document.body.classList.contains('home-view');
-      var HH=Math.max(12,Math.min(home?12:40,Math.floor((window.innerHeight-calTop-calBelow-40)/24)));
+      var HH=Math.max(8,Math.min(home?12:40,Math.floor((window.innerHeight-calTop-calBelow-18)/24))-(renderCal.shrink||0));
       var DAYS_H=24*HH;
       var wrap=el('div','tgwrap');
       var head=el('div','tghead'); head.appendChild(el('div','tgcorner'));
@@ -791,6 +791,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       }
       wrap.appendChild(head); wrap.appendChild(allRow); wrap.appendChild(grid);
       body.appendChild(wrap);
+      if(!home && calCard && calCard.offsetParent!==null && HH>8 && !renderCal.fitting){
+        var lastB=calCard.lastElementChild.getBoundingClientRect().bottom, limB=calCard.getBoundingClientRect().bottom-(parseFloat(getComputedStyle(calCard).paddingBottom)||0);
+        var ovf=Math.ceil(lastB-limB);
+        if(ovf>0){ renderCal.fitting=true; renderCal.shrink=(renderCal.shrink||0)+Math.ceil(ovf/24); renderCal(); renderCal.fitting=false; renderCal.shrink=0; return; }
+      }
     } else if(calMode==='month'){
       var first=new Date(cursor.getFullYear(),cursor.getMonth(),1);
       title.textContent=MONTHS[cursor.getMonth()]+' '+cursor.getFullYear();
@@ -1259,6 +1264,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     try{ alignSkyInner(); } finally{ if(was) ov.hidden=true; }
   }
   function alignSkyInner(){
+    var rightReset=$('right'); if(rightReset) rightReset.style.paddingTop='';
     var tiles=$('cats'), cat=tiles && tiles.querySelector('.cat');
     if(!cat) return;
     var wide=window.innerWidth>=1100;
@@ -1272,6 +1278,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       if(wide){ body.style.marginTop='0px'; body.style.marginTop=Math.max(0,topOf(cat)-topOf(body))+'px'; }
       else { body.style.marginTop=''; }
     }
+    var cardsEl=$('right');
+    if(cardsEl){ var homeNow=document.body.classList.contains('home-view'); cardsEl.style.paddingTop=(wide && !homeNow)? Math.max(0,topOf(cat)-cardsEl.getBoundingClientRect().top)+'px' : ''; }
   }
   function alignSkySoon(){ alignSky(); requestAnimationFrame(alignSky); setTimeout(alignSky,120); setTimeout(alignSky,400); }
   window.addEventListener('resize',alignSkySoon);
