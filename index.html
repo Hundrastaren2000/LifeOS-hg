@@ -308,6 +308,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 @media (max-width:900px){.kr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kr-stat .v{font-size:22px}
 .kr-stats-hint{grid-column:1/-1;font-size:12px}
+.kr-statsdock{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kr-statsdock .kr-stats-hint{grid-column:1/-1}
 .kr-circ{position:absolute;inset:0;pointer-events:none}
 .kr-lines{position:absolute;inset:0;overflow:visible}
 .circ{position:absolute;display:flex;flex-direction:column;font-size:11px;color:var(--muted);line-height:1.3}
@@ -435,7 +437,7 @@ body:not(.home-view) #right{padding-top:12px}
 @media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals,.kr-hub{grid-template-columns:1fr}.kr-center{display:none}}
 .kr-hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:440px}
 .kr-center{position:relative;min-height:440px}
-.kr-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.42;pointer-events:none;z-index:0}
+.kr-bg{position:absolute;inset:0 0 190px 0;display:flex;align-items:center;justify-content:center;opacity:.42;pointer-events:none;z-index:0}
 .kr-bg .figure{min-height:0;height:100%;width:100%}
 .kr-bg .figure svg{height:100%;max-height:440px}
 .kr-col{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;justify-content:center}
@@ -508,7 +510,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><button class="btn" id="kr-reg" type="button">Registrera</button></div>
         <div class="kr-hub">
           <div class="kr-col" id="kr-left"></div>
-          <div class="kr-center"><div class="kr-bg"><div class="figure"><svg viewBox="0 0 200 420" aria-hidden="true"></svg></div></div><div class="kr-circ" id="kr-circ"></div></div>
+          <div class="kr-center"><div class="kr-bg"><div class="figure"><svg viewBox="0 0 200 420" aria-hidden="true"></svg></div></div><div class="kr-circ" id="kr-circ"></div><div class="kr-statsdock" id="kr-stats"></div></div>
           <div class="kr-col" id="kr-right"></div>
         </div>
         <details class="kr-goalsbox">
@@ -541,7 +543,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
             </div>
           </div>
         </details>
-        <div class="kr-stats" id="kr-stats"></div>
         <div class="kr-charts">
           <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
           <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div></div>
