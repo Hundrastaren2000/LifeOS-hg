@@ -463,7 +463,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   };
 
   var LISTS=['kal','stu','job','dag','mal','soc','yr'];
-  var TITLE={kal:'Kalender',stu:'Studier',job:'Karriär',dag:'2do',mal:'Mål',soc:'Socialt',yr:'Kommande viktiga datum',eko:'Ekonomi',kropp:'Kropp och hälsa'};
+  var TITLE={kal:'Kalender',stu:'Studier',job:'Karriär',dag:'2DO',mal:'Mål',soc:'Socialt',yr:'Viktiga Datum',eko:'Ekonomi',kropp:'Kropp och hälsa'};
   var ICON={kal:'▦',stu:'✎',job:'▣',dag:'✓',mal:'◎',soc:'♥',yr:'⚑',eko:'$',kropp:'◉',settings:'⚙'};
   var TILES=['kal','stu','job','dag','mal','soc','eko','yr'];
   var DATA={};
@@ -605,7 +605,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     box.innerHTML='';
     var arr=DATA[id], lk=linkedInto(id);
     if(!arr.length && !lk.length){ box.appendChild(el('div','muted','Inget tillagt än. Skriv något ovan.')); return; }
-    if(id==='dag' && lk.length && arr.length) box.appendChild(el('div','grouphead','2do'));
+    if(id==='dag' && lk.length && arr.length) box.appendChild(el('div','grouphead','2DO'));
     sortEntries(arr).forEach(function(o){
       var e=o.e, i=o.i;
       var row=el('div','item');
