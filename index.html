@@ -74,6 +74,10 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .addrow input[type=text]{flex:1 1 100%}
 .addrow input[type=date]{flex:0 0 160px}
 .addrow select{flex:0 0 120px}
+.catpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px;font-size:12px;color:var(--muted)}
+.pickc{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
+.pickc[aria-pressed="true"]{background:rgba(139,92,246,.3);border-color:var(--accent);color:#fff}
+.item.linked{border-left:2px solid var(--accent);padding-left:8px;opacity:.9}
 .item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);font-size:14px;border-radius:10px}
 .item:last-child{border-bottom:0}
 .item:hover{background:rgba(139,92,246,.06)}
@@ -554,21 +558,35 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var b=el('button','btn','Lägg till'); b.type='button'; b.setAttribute('data-add',id);
     form.appendChild(t); form.appendChild(d); form.appendChild(k); form.appendChild(b);
     sec.appendChild(form);
+    if(id==='dag'||id==='mal'){
+      var pick=el('div','catpick'); pick.appendChild(el('span',null,'Visa också i:'));
+      ['stu','job','soc','yr','dag','mal'].forEach(function(c){ if(c===id) return; var pb=el('button','pickc',TITLE[c]); pb.type='button'; pb.setAttribute('data-pick',c); pb.setAttribute('aria-pressed','false'); pb.addEventListener('click',function(){ pb.setAttribute('aria-pressed', pb.getAttribute('aria-pressed')==='true'?'false':'true'); }); pick.appendChild(pb); });
+      sec.appendChild(pick);
+    }
     var list=el('div'); list.id='l-'+id; sec.appendChild(list);
     $('cards').appendChild(sec);
     t.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addEntry(id); } });
   }
   function addEntry(id){
     var t=$('t-'+id), v=t.value.trim(); if(!v) return;
-    DATA[id].unshift({t:v, d:$('d-'+id).value||'', k:$('k-'+id).value, done:false});
+    var cats=[].map.call(document.querySelectorAll('#card-'+id+' .pickc[aria-pressed="true"]'),function(b){return b.getAttribute('data-pick')});
+    var item={t:v, d:$('d-'+id).value||'', k:$('k-'+id).value, done:false};
+    if(cats.length) item.c=cats;
+    DATA[id].unshift(item);
     t.value=''; $('d-'+id).value='';
+    [].forEach.call(document.querySelectorAll('#card-'+id+' .pickc'),function(b){ b.setAttribute('aria-pressed','false'); });
     save(id); renderAll();
+  }
+  function linkedInto(id){
+    var out=[];
+    LISTS.forEach(function(src){ if(src===id) return; DATA[src].forEach(function(e,i){ if(e.c && e.c.indexOf(id)>=0) out.push({e:e,src:src}); }); });
+    return out;
   }
   function renderList(id){
     var box=$('l-'+id); if(!box) return;
     box.innerHTML='';
-    var arr=DATA[id];
-    if(!arr.length){ box.appendChild(el('div','muted','Inget tillagt än. Skriv något ovan.')); return; }
+    var arr=DATA[id], lk=linkedInto(id);
+    if(!arr.length && !lk.length){ box.appendChild(el('div','muted','Inget tillagt än. Skriv något ovan.')); return; }
     sortEntries(arr).forEach(function(o){
       var e=o.e, i=o.i;
       var row=el('div','item');
@@ -580,9 +598,27 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       }
       var tx=el('span',null,e.t); if(e.done) tx.style.textDecoration='line-through';
       left.appendChild(tx);
-      var meta=el('span','muted',(e.d?shortDate(e.d)+' · ':'')+(e.k==='note'?'Notis':'Lista'));
+      var also=(e.c&&e.c.length)? ' · också i '+e.c.map(function(c){return TITLE[c]}).join(', ') : '';
+      var meta=el('span','muted',(e.d?shortDate(e.d)+' · ':'')+(e.k==='note'?'Notis':'Lista')+also);
       var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort');
       x.addEventListener('click',function(){ DATA[id].splice(i,1); save(id); renderAll(); });
+      row.appendChild(left); row.appendChild(meta); row.appendChild(x);
+      box.appendChild(row);
+    });
+    lk.forEach(function(o){
+      var e=o.e;
+      var row=el('div','item linked');
+      var left=el('span'); left.style.display='flex'; left.style.gap='10px'; left.style.alignItems='center';
+      if(e.k!=='note'){
+        var cb=el('input'); cb.type='checkbox'; cb.checked=!!e.done;
+        cb.addEventListener('change',function(){ e.done=cb.checked; save(o.src); renderAll(); });
+        left.appendChild(cb);
+      }
+      var tx=el('span',null,e.t); if(e.done) tx.style.textDecoration='line-through';
+      left.appendChild(tx);
+      var meta=el('span','muted',(e.d?shortDate(e.d)+' · ':'')+'från '+TITLE[o.src]);
+      var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort från den här kategorin'); x.title='Ta bort härifrån';
+      x.addEventListener('click',function(){ e.c=e.c.filter(function(c){return c!==id}); if(!e.c.length) delete e.c; save(o.src); renderAll(); });
       row.appendChild(left); row.appendChild(meta); row.appendChild(x);
       box.appendChild(row);
     });
