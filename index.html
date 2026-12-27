@@ -243,6 +243,8 @@ html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,2
 .bwbox{grid-column:1/-1}
 .bwbox .kr-wlab{font-size:11px;margin-bottom:4px}
 #b-wchart svg{width:100%;height:120px;display:block}
+.kr-wtop #kr-wchart svg{width:100%;height:120px;display:block;margin-top:8px}
+.kr-wtop .kr-wlab{font-size:11px;margin-top:6px;margin-bottom:0}
 @media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals,.kr-hub{grid-template-columns:1fr}.kr-center{display:none}}
 .kr-hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:440px}
 .kr-center{position:relative;min-height:440px}
@@ -346,10 +348,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
             <label>Målvikt (kg)<input type="number" step="0.1" id="g-targetkg"></label>
             <label>Måldatum<input type="date" id="g-targetdate"></label>
           </div>
-        </div>
-        <div class="kr-wbig">
-          <div class="kr-wlab" id="kr-wlab"></div>
-          <div id="kr-wchart"></div>
         </div>
         <div class="kr-charts">
           <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
@@ -780,7 +778,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var stepsVal = sp.length ? +sp[sp.length-1].steps : null;
     var stepsPct = (+G.steps>0 && stepsVal!=null) ? stepsVal/(+G.steps)*100 : null;
     $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
-    $('kr-right').innerHTML = '<div class="kbx"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg',stepColor(stepsPct));
+    $('kr-right').innerHTML = '<div class="kbx kr-wtop"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg',stepColor(stepsPct));
     $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
     $('kr-kbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')}),300,56);
@@ -789,6 +787,17 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('kr-apple-list').innerHTML = ap.length ? ap.map(function(e){ return '<div class="row">'+shortDate(e.d)+' · '+(e.steps?e.steps+' steg':'')+(e.sleep?' · sömn '+e.sleep+' h':'')+(e.hr?' · puls '+e.hr:'')+'</div>' }).join('') : '<div class="muted">Inga värden inlagda än.</div>';
   }
   function renderWeightChart(){ drawWeight('kr-wchart','kr-wlab'); drawWeight('b-wchart','b-wlab'); }
+  function smoothPath(P){
+    if(P.length<2) return P.length? 'M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1) : '';
+    var d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
+    for(var i=0;i<P.length-1;i++){
+      var p0=P[i-1]||P[i], p1=P[i], p2=P[i+1], p3=P[i+2]||p2;
+      var c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
+      var c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
+      d+=' C'+c1x.toFixed(1)+' '+c1y.toFixed(1)+' '+c2x.toFixed(1)+' '+c2y.toFixed(1)+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
+    }
+    return d;
+  }
   function drawWeight(boxId,labId){
     var box=$(boxId), lab=$(labId); if(!box||!lab) return;
     var G=BODY.goals||{};
@@ -815,7 +824,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     }
     // Faktisk vikt
     if(pts.length>1){
-      s+='<path d="'+pts.map(function(p,i){return (i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' ')+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.5" style="filter:drop-shadow(0 0 5px rgba(139,92,246,.8))"/>';
+      s+='<path d="'+smoothPath(pts.map(function(p){return [X(p.d),Y(p.v)]}))+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.5" style="filter:drop-shadow(0 0 5px rgba(139,92,246,.8))"/>';
     }
     pts.forEach(function(p){ s+='<circle cx="'+X(p.d).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.5" fill="#c4b5fd"/>'; });
     // Idag
