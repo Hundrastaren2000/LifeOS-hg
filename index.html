@@ -524,7 +524,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
   function allDated(){
     var out=[];
-    LISTS.forEach(function(id){ DATA[id].forEach(function(e){ if(e.d) out.push({d:e.d,t:e.t,src:TITLE[id],done:!!e.done}) }) });
+    LISTS.forEach(function(id){ DATA[id].forEach(function(e){ if(e.d) out.push({d:e.d,t:e.t,tm:e.tm||'',src:TITLE[id],done:!!e.done}) }) });
     return out;
   }
   function datedOn(k){ return allDated().filter(function(x){return x.d===k}) }
@@ -704,7 +704,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         var k=key(d); var items=datedOn(k);
         var box=el('div','wd'+(k===TODAY?' today':''));
         box.appendChild(el('b',null,WD[i]+' '+d.getDate()));
-        items.slice(0,5).forEach(function(it){ box.appendChild(el('span','ev'+(it.done?' done':''),it.t)) });
+        items.slice(0,5).forEach(function(it){ box.appendChild(el('span','ev'+(it.done?' done':''),(it.tm?it.tm+' ':'')+it.t)) });
         if(items.length>5) box.appendChild(el('span','muted','+'+(items.length-5)+' till'));
         wk.appendChild(box);
       }
@@ -720,7 +720,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         var kk=key(dd); var its=datedOn(kk);
         var cell=el('div','cell'+(dd.getMonth()!==cursor.getMonth()?' out':'')+(kk===TODAY?' today':''));
         cell.appendChild(el('div','num',String(dd.getDate())));
-        if(its.length) cell.appendChild(el('span','ev',its[0].t));
+        if(its.length) cell.appendChild(el('span','ev',(its[0].tm?its[0].tm+' ':'')+its[0].t));
         mo.appendChild(cell);
       }
       body.appendChild(mo);
