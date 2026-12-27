@@ -235,6 +235,9 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   #calBody .month,#calBody .year{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;padding-right:4px}
   #calBody .cell{aspect-ratio:auto;min-height:clamp(64px,10vh,96px)}
   #card-kal .addrow{flex:0 0 auto}
+.home-view #card-kal{cursor:pointer;min-height:min(74vh,760px)}
+.home-view #card-kal .addrow,.home-view #card-kal .notes,.home-view #card-kal .catpick,.home-view #l-kal{display:none}
+.home-view #calBody .cell{min-height:clamp(84px,13vh,130px)}
   .bodycard{height:auto;align-self:stretch;min-height:0}
   .figure{min-height:0}
   .figure svg{max-height:100%}
@@ -610,6 +613,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('catName').textContent=id?TITLE[id]:'';
     document.querySelectorAll('#right [data-cat]').forEach(function(s){ s.hidden = s.getAttribute('data-cat')!==id && !(id===null && s.getAttribute('data-cat')==='kal'); });
     document.body.classList.toggle('kal-view', id==='kal');
+    document.body.classList.toggle('home-view', id===null);
+    renderCal();
     if(typeof alignSky==='function') requestAnimationFrame(alignSky);
     document.querySelectorAll('.navbtn').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-nav')||null)===(id||null)); });
     window.scrollTo(0,0);
@@ -627,7 +632,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   function buildCard(id){
     var sec=el('section','card'+(id==='kal'?' wide':''));
     sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
-    if(id==='kal') sec.insertAdjacentHTML('beforeend', calHTML());
+    if(id==='kal'){ sec.insertAdjacentHTML('beforeend', calHTML()); sec.addEventListener('click',function(e){ if(cur!==null || e.target.closest('button')) return; showCard('kal'); }); }
     else { var ch=el('div','ch'); var h=el('h3'); h.appendChild(el('span','ico',ICON[id])); h.appendChild(document.createTextNode(TITLE[id])); ch.appendChild(h); sec.appendChild(ch); }
     var form=el('div','addrow');
     var t=el('input'); t.type='text'; t.id='t-'+id; t.placeholder='Skriv en post eller notis'; t.setAttribute('aria-label','Ny post');
@@ -730,7 +735,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     if(calMode==='week'){
       var s=startOfWeek(cursor), e=new Date(s); e.setDate(s.getDate()+6);
       title.textContent=s.getDate()+' '+MONTHS[s.getMonth()]+' – '+e.getDate()+' '+MONTHS[e.getMonth()]+' '+e.getFullYear();
-      var HH=22, DAYS_H=24*HH;
+      var HH=document.body.classList.contains('home-view')?30:22, DAYS_H=24*HH;
       var wrap=el('div','tgwrap');
       var head=el('div','tghead'); head.appendChild(el('div','tgcorner'));
       var allRow=el('div','tgall'); allRow.appendChild(el('div','tgcorner'));
