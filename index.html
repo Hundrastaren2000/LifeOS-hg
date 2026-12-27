@@ -318,13 +318,18 @@ body:not(.home-view) #right{padding-top:12px}
 .toolbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .board{position:relative;flex:1 1 auto;min-height:440px;border-radius:14px;background-image:radial-gradient(rgba(196,181,253,.12) 1px,transparent 1px);background-size:22px 22px;overflow:auto}
 .board .hint{position:absolute;left:16px;top:16px;color:var(--muted);font-size:13px}
-.bx{position:absolute;width:230px;box-sizing:border-box;background:rgba(20,16,36,.85);border:1px solid var(--line2);border-radius:12px;padding:8px 10px 10px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.bx{position:absolute;width:230px;box-sizing:border-box;display:flex;flex-direction:column;min-width:160px;min-height:90px;background:rgba(20,16,36,.85);border:1px solid var(--line2);border-radius:12px;padding:8px 10px 10px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .bx:hover{border-color:var(--accent)}
 .bx .bh{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;cursor:grab;user-select:none}
 .bx textarea{width:100%;min-height:52px;background:transparent;border:0;color:var(--text);font:inherit;font-size:13px;resize:vertical;outline:none;box-sizing:border-box}
 .bx input[type=checkbox]{float:left;margin:6px 8px 0 0}
 .bx input[type=date]{margin-top:4px;background:#0b0917;border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:4px 6px;font:inherit;font-size:12px}
 .bx.done textarea{text-decoration:line-through;opacity:.55}
+.bx textarea{flex:1 1 auto}
+.rz{position:absolute;right:3px;bottom:3px;width:12px;height:12px;cursor:nwse-resize;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);border-radius:0 0 3px 0;opacity:.6}
+.bx:hover .rz{opacity:1}
+.board{cursor:grab}
+.canvas{position:relative}
 .kropp-view .layout{grid-template-columns:200px minmax(0,1fr)}
 #right > section[data-cat="kropp"]{overflow:auto!important;display:block}
 .kr-top{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
@@ -666,7 +671,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   function bindDrag(node,b,id){
     node.addEventListener('pointerdown',function(e){
-      if(e.target.closest('textarea,input,button')) return;
+      if(e.target.closest('textarea,input,button,.rz')) return;
       var sx=e.clientX, sy=e.clientY, ox=b.x, oy=b.y;
       node.setPointerCapture(e.pointerId);
       function mv(ev){ b.x=Math.max(0,ox+ev.clientX-sx); b.y=Math.max(0,oy+ev.clientY-sy); node.style.left=b.x+'px'; node.style.top=b.y+'px'; }
@@ -675,15 +680,45 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       node.addEventListener('pointerup',up);
     });
   }
+  function bindPan(cv){
+    cv.addEventListener('pointerdown',function(e){
+      if(e.target!==cv && !e.target.classList.contains('canvas')) return;
+      var sx=e.clientX, sy=e.clientY, l=cv.scrollLeft, t=cv.scrollTop;
+      cv.setPointerCapture(e.pointerId);
+      function mv(ev){ cv.scrollLeft=l-(ev.clientX-sx); cv.scrollTop=t-(ev.clientY-sy); }
+      function up(){ cv.removeEventListener('pointermove',mv); cv.removeEventListener('pointerup',up); }
+      cv.addEventListener('pointermove',mv);
+      cv.addEventListener('pointerup',up);
+    });
+  }
+  function bindResize(node,rz,b,id){
+    rz.addEventListener('pointerdown',function(e){
+      e.stopPropagation(); e.preventDefault();
+      var sx=e.clientX, sy=e.clientY, ow=node.offsetWidth, oh=node.offsetHeight;
+      rz.setPointerCapture(e.pointerId);
+      function mv(ev){ b.w=Math.max(160,ow+ev.clientX-sx); b.h=Math.max(90,oh+ev.clientY-sy); node.style.width=b.w+'px'; node.style.height=b.h+'px'; }
+      function up(){ rz.removeEventListener('pointermove',mv); rz.removeEventListener('pointerup',up); saveBoard(); renderBoard(id); }
+      rz.addEventListener('pointermove',mv);
+      rz.addEventListener('pointerup',up);
+    });
+  }
   function renderBoard(id){
     var cv=$('bd-'+id); if(!cv) return;
     var arr=BOARD[id]||[];
     DATA[id]=arr.map(function(b){ return {t:b.t,d:b.d||'',k:'note',done:!!b.done}; });
     cv.innerHTML='';
-    if(!arr.length){ cv.appendChild(el('div','hint','Klicka på + ovan för att skapa en ruta och dra den dit du vill.')); return; }
+    var inner=el('div','canvas');
+    var maxR=0, maxB=0;
+    arr.forEach(function(b){ maxR=Math.max(maxR,b.x+(b.w||230)); maxB=Math.max(maxB,b.y+(b.h||150)); });
+    inner.style.width=Math.max(cv.clientWidth, maxR+320)+'px';
+    inner.style.height=Math.max(cv.clientHeight, maxB+320)+'px';
+    cv.appendChild(inner);
+    if(!arr.length){ inner.appendChild(el('div','hint','Klicka på + ovan för att skapa en ruta. Dra i rutan för att flytta den och i hörnet för att ändra storlek.')); return; }
     arr.forEach(function(b,i){
       var node=el('div','bx '+b.type+(b.done?' done':''));
       node.style.left=b.x+'px'; node.style.top=b.y+'px';
+      if(b.w) node.style.width=b.w+'px';
+      if(b.h) node.style.height=b.h+'px';
       var bh=el('div','bh');
       bh.appendChild(el('span',null,{note:'Anteckning',goal:'Mål',date:'Datum'}[b.type]||'Ruta'));
       var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort');
@@ -694,8 +729,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       ta.addEventListener('input',function(){ b.t=ta.value; saveBoard(); });
       node.appendChild(ta);
       if(b.type==='date'){ var di=el('input'); di.type='date'; di.value=b.d||''; di.addEventListener('change',function(){ b.d=di.value; saveBoard(); renderAll(); }); node.appendChild(di); }
+      var rz=el('div','rz'); node.appendChild(rz); bindResize(node,rz,b,id);
       bindDrag(node,b,id);
-      cv.appendChild(node);
+      inner.appendChild(node);
     });
   }
   function buildBoardCard(id){
@@ -704,7 +740,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var tb=el('div','toolbar');
     [['note','+ Anteckning'],['goal','+ Mål'],['date','+ Datum']].forEach(function(p){ var b=el('button','pickc',p[1]); b.type='button'; b.setAttribute('data-newbox',p[0]); tb.appendChild(b); });
     sec.appendChild(tb);
-    var cv=el('div','board'); cv.id='bd-'+id; sec.appendChild(cv);
+    var cv=el('div','board'); cv.id='bd-'+id; sec.appendChild(cv); bindPan(cv);
     sec.addEventListener('click',function(e){
       var nb=e.target.closest('[data-newbox]'); if(!nb) return;
       var type=nb.getAttribute('data-newbox'), arr=BOARD[id], n=arr.length;
