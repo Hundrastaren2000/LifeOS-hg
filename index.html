@@ -678,11 +678,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('bbars').innerHTML=bars(kv,200,56);
   }
 
-  function ring(pct, size, sw){
+  function ring(pct, size, sw, color){
     var r=(size-sw)/2, c=2*Math.PI*r, p=pct==null?0:Math.max(0,Math.min(100,pct)), m=size/2;
     return '<svg class="mring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">'+
       '<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="rgba(196,181,253,.12)" stroke-width="'+sw+'"/>'+
-      (pct==null?'':'<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="url(#ringGrad)" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+m+' '+m+')"/>')+'</svg>';
+      (pct==null?'':'<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+(color||'url(#ringGrad)')+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 '+m+' '+m+')"/>')+'</svg>';
   }
   function spark(vals, w, h){
     var pts=vals.filter(function(v){return v!=null && !isNaN(v)});
@@ -705,10 +705,14 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     return arr.length? arr.filter(function(e){return e.done}).length/arr.length*100 : null;
   }
 
-  function kbox(label, val, goal, unit){
+  function stepColor(p){
+    if(p==null) return null;
+    return p<25 ? '#f43f5e' : p<50 ? '#fb923c' : p<75 ? '#facc15' : '#34d399';
+  }
+  function kbox(label, val, goal, unit, color){
     var pct = (goal>0 && val!=null) ? Math.min(100, val/goal*100) : null;
     var shown = val==null ? '—' : (Math.round(val*10)/10);
-    return '<div class="kbx"><small>'+label+'</small><div class="mini">'+ring(pct,56,6)+'<div><div class="v">'+shown+(unit?' <small>'+unit+'</small>':'')+'</div><div class="g">'+(goal>0?'av '+goal+' '+unit:'inget mål')+'</div></div></div></div>';
+    return '<div class="kbx"><small>'+label+'</small><div class="mini">'+ring(pct,56,6,color||null)+'<div><div class="v">'+shown+(unit?' <small>'+unit+'</small>':'')+'</div><div class="g">'+(goal>0?'av '+goal+' '+unit:'inget mål')+'</div></div></div></div>';
   }
   function kring(label, val, goal, unit){
     var pct = (goal>0 && val!=null) ? Math.min(100, val/goal*100) : null;
@@ -740,8 +744,10 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     setK('sleep', sleep==null?'—':sleep+' h');
     setK('gym', gym);
     setK('steps', sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—');
+    var stepsVal = sp.length ? +sp[sp.length-1].steps : null;
+    var stepsPct = (+G.steps>0 && stepsVal!=null) ? stepsVal/(+G.steps)*100 : null;
     $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
-    $('kr-right').innerHTML = '<div class="kbx"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+'<div class="kbx"><small>Steg senast</small><div class="v">'+(sp.length? (+sp[sp.length-1].steps).toLocaleString('sv-SE') : '—')+'</div></div>';
+    $('kr-right').innerHTML = '<div class="kbx"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg',stepColor(stepsPct));
     $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
     $('kr-kbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')}),300,56);
