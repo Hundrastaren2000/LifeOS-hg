@@ -343,7 +343,7 @@ html.night{--bg:#030208;--panel:#0c0a15;--panel2:#100d1c;--line:#171227;--line2:
 .sp svg{height:100%;width:100%;display:block}
 .sp rect{transition:opacity .15s}
 .sp rect:hover{opacity:.75}
-.bar-tip{position:absolute;top:-30px;transform:translateX(-50%);background:rgba(20,16,36,.95);border:1px solid var(--line2);border-radius:8px;padding:3px 8px;font-size:11px;white-space:nowrap;pointer-events:none;z-index:5;color:var(--text)}
+.bar-lbl{position:absolute;transform:translateX(-50%);font-size:10px;font-weight:600;color:#fff;white-space:nowrap;pointer-events:none;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .figure svg .orbit{fill:none;stroke:rgba(196,181,253,.55);stroke-width:1.2;stroke-dasharray:6 10;animation:flow 8s linear infinite}
 .figure svg .o2{animation-direction:reverse;animation-duration:11s}
 .figure svg .muscle{fill:rgba(196,181,253,.16);stroke:rgba(196,181,253,.4);stroke-width:1}
@@ -1434,18 +1434,20 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       return '<rect data-i="'+i+'" x="'+(i*bw+bw*0.2).toFixed(1)+'" y="'+(h-bh).toFixed(1)+'" width="'+(bw*0.6).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="url(#lineGrad)"/>';
     }).join('')+'</svg>';
   }
-  function barTip(el, texts){
+  // Totalsumman per stapel skrivs i vit text inne i staplen (eller precis ovanför om staplen är för låg)
+  function barLabels(el, vals, fmt){
     if(!el) return;
     el.style.position='relative';
-    var tip=document.createElement('div'); tip.className='bar-tip'; tip.style.display='none'; el.appendChild(tip);
-    el.onmousemove=function(e){
-      var r=e.target.closest && e.target.closest('rect[data-i]');
-      if(!r){ tip.style.display='none'; return; }
-      var i=+r.getAttribute('data-i'), n=texts.length;
-      tip.textContent=texts[i]; tip.style.display='block';
-      tip.style.left=((i+0.5)/n*100)+'%';
-    };
-    el.onmouseleave=function(){ tip.style.display='none'; };
+    el.querySelectorAll('.bar-lbl').forEach(function(n){ n.remove(); });
+    var mx=Math.max.apply(null, vals.concat([1])), n=vals.length, H=56;
+    vals.forEach(function(v,i){
+      if(!(v>0)) return;
+      var bh=(v/mx)*(H-4), pct=bh/H*100;
+      var d=document.createElement('div'); d.className='bar-lbl'; d.textContent=fmt(v);
+      d.style.left=((i+0.5)/n*100)+'%';
+      d.style.bottom= bh>=18 ? 'calc('+pct.toFixed(2)+'% - 16px)' : 'calc('+pct.toFixed(2)+'% + 3px)';
+      el.appendChild(d);
+    });
   }
   function pctFor(id){
     if(id==='eko'){ var inc=+FIN.income||0; var sp=finSpent(curMonth()); return inc?Math.min(100,sp/inc*100):null; }
@@ -1512,9 +1514,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var kv=days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')});
     var sv=days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'sleep')});
     $('kr-kbars').innerHTML = bars(kv,300,56);
-    barTip($('kr-kbars'), kv.map(function(v){ return v>0 ? Math.round(v)+' kcal' : 'ingen inmatning'; }));
+    barLabels($('kr-kbars'), kv, function(v){ return Math.round(v); });
     $('kr-sbars').innerHTML = bars(sv,300,56);
-    barTip($('kr-sbars'), sv.map(function(v){ return v>0 ? (Math.round(v*10)/10)+' h sömn' : 'ingen inmatning'; }));
+    barLabels($('kr-sbars'), sv, function(v){ return (Math.round(v*10)/10)+' h'; });
     var ap=sorted.filter(function(e){ return (e.steps!==undefined&&e.steps!=='') || (e.sleep!==undefined&&e.sleep!=='') || (e.hr!==undefined&&e.hr!=='') }).slice(-5).reverse();
     $('kr-apple-list').innerHTML = ap.length ? ap.map(function(e){ return '<div class="row">'+shortDate(e.d)+' · '+(e.steps?e.steps+' steg':'')+(e.sleep?' · sömn '+e.sleep+' h':'')+(e.hr?' · puls '+e.hr:'')+'</div>' }).join('') : '<div class="muted">Inga värden inlagda än.</div>';
   }
