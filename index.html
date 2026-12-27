@@ -314,6 +314,10 @@ body:not(.home-view) #right{padding-top:12px}
 .todo-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .todo-list .item{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ico svg,.ni svg{width:14px;height:14px;vertical-align:middle}
+.dagsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:stretch}
+.dagleft,.dagright{min-width:0;display:flex;flex-direction:column}
+.dagright .board{min-height:460px}
+@media (max-width:900px){.dagsplit{grid-template-columns:1fr}}
 #card-kal .board{flex:none;height:240px;min-height:0}
 .home-view #card-kal .toolbar,.home-view #card-kal .board{display:none}
 .boardcard{display:flex;flex-direction:column;min-height:520px}
@@ -567,7 +571,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   var DATA={};
   LISTS.forEach(function(id){DATA[id]=store.get('lifeos-'+id,[])});
   var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[],savings:[]});
-  var BOARD_CATS=['kal','yr','job','stu','soc','mal'];
+  var BOARD_CATS=['kal','yr','job','stu','soc','mal','dagfree'];
   var BOARD=store.get('lifeos-board',{});
   function saveBoard(){ store.set('lifeos-board',BOARD); }
   BOARD_CATS.forEach(function(c){
@@ -742,6 +746,21 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       inner.appendChild(node);
     });
   }
+  function freeBoardEl(id){
+    var wrap=el('div','freeboard');
+    var tb=el('div','toolbar');
+    [['note','+ Anteckning'],['goal','+ Mål'],['date','+ Datum']].forEach(function(p){ var b=el('button','pickc',p[1]); b.type='button'; b.setAttribute('data-newbox',p[0]); tb.appendChild(b); });
+    wrap.appendChild(tb);
+    var cv=el('div','board'); cv.id='bd-'+id; wrap.appendChild(cv); bindPan(cv);
+    wrap.addEventListener('click',function(e){
+      var nb=e.target.closest('[data-newbox]'); if(!nb) return;
+      var type=nb.getAttribute('data-newbox'), arr=BOARD[id], n=arr.length;
+      arr.push({id:String(Date.now()), type:type, t:'', d:type==='date'?TODAY:'', done:false, x:16+(n%3)*246, y:16+Math.floor(n/3)*160});
+      saveBoard(); renderAll();
+      var tas=cv.querySelectorAll('textarea'), ta=tas[tas.length-1]; if(ta) ta.focus();
+    });
+    return wrap;
+  }
   function buildBoardCard(id){
     var sec=el('section',id==='kal'?'card wide boardcard':'card boardcard'); sec.setAttribute('data-cat',id); sec.id='card-'+id; sec.hidden=true;
     if(id==='kal'){ sec.insertAdjacentHTML('beforeend', calHTML()); sec.addEventListener('click',function(e){ if(cur!==null || e.target.closest('button')) return; showCard('kal'); }); }
@@ -786,6 +805,14 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     }
     var list=el('div'); list.id='l-'+id; sec.appendChild(list);
     var nt=el('textarea','notes'); nt.id='n-'+id; nt.placeholder='Anteckningar till dig själv'; nt.setAttribute('aria-label','Anteckningar'); nt.value=store.get('lifeos-note-'+id,''); nt.addEventListener('input',function(){ store.set('lifeos-note-'+id, nt.value); }); sec.appendChild(nt);
+    if(id==='dag'){
+      var split=el('div','dagsplit');
+      var left=el('div','dagleft');
+      while(sec.children.length>1){ left.appendChild(sec.children[1]); }
+      split.appendChild(left);
+      var right=el('div','dagright'); right.appendChild(freeBoardEl('dagfree')); split.appendChild(right);
+      sec.appendChild(split);
+    }
     $('cards').appendChild(sec);
     t.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addEntry(id); } });
   }
