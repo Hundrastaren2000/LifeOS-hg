@@ -172,7 +172,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 
 /* HUD-detaljer */
 .greet h1,.brand b,.dhead h2{font-family:Orbitron,Inter,sans-serif;letter-spacing:.04em}
-.brand{order:-1;text-align:center;padding:6px 4px 18px}
+.brand{order:-1;text-align:center;padding:6px 4px 18px;cursor:pointer;border-radius:12px}
+.brand:hover .logo{text-shadow:0 0 22px rgba(139,92,246,.95)}
 .brand .logo{font-size:26px;color:var(--accent);text-shadow:0 0 14px rgba(139,92,246,.7)}
 .brand b{display:block;font-size:15px;margin-top:4px}
 .brand small{display:block;color:var(--muted);font-size:11px}
@@ -344,7 +345,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   </header>
 
   <div class="layout">
-    <nav class="side" id="side" aria-label="Meny"><div class="brand"><div class="logo">▲</div><b>Life OS</b><small>Planera. Följ. Nå målen.</small><div class="uname" id="sideName"></div></div><div class="sidecard"><small>Denna vecka</small><div class="wkpct" id="wk-pct">—</div><div class="bar"><i id="wk-bar" style="width:0%"></i></div><div id="wk-sub"></div><div class="quote">Ett steg i taget.</div></div></nav>
+    <nav class="side" id="side" aria-label="Meny"><div class="brand" id="home" role="button" tabindex="0" aria-label="Till framsidan"><div class="logo">▲</div><b>Life OS</b><small>Planera. Följ. Nå målen.</small><div class="uname" id="sideName"></div></div><div class="sidecard"><small>Denna vecka</small><div class="wkpct" id="wk-pct">—</div><div class="bar"><i id="wk-bar" style="width:0%"></i></div><div id="wk-sub"></div><div class="quote">Ett steg i taget.</div></div></nav>
 
     <div class="right" id="right">
       <div id="overview">
@@ -1191,6 +1192,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     if(e.target.id==='next'){ step(1); return; }
   });
   $('back').addEventListener('click',function(){ showCard(null) });
+  $('home').addEventListener('click',function(){ showCard(null) });
+  $('home').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); showCard(null); } });
 
 
   $('b-kost-add').addEventListener('click',function(){
