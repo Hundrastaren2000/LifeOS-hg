@@ -747,11 +747,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     h+='<h4 class="fin-h">Utgifter</h4>';
     h+='<div class="fin-tbl fin-hd"><span>Kategori</span><span class="num">Budget</span><span class="num">Faktiskt</span><span class="num">Kvar</span><span></span></div>';
     FIN.cats.forEach(function(c,i){
-      var kv=(+c.b||0)-(+c.a||0);
+      var kv=(c.b==null||c.b==='')?null:(+c.b)-(+c.a||0);
       h+='<div class="fin-tbl"><span>'+esc(c.n)+'</span>'+
         '<input type="number" data-k="cb" data-i="'+i+'" value="'+(c.b==null?'':c.b)+'" aria-label="Budget '+esc(c.n)+'">'+
         '<input type="number" data-k="ca" data-i="'+i+'" value="'+(c.a==null?'':c.a)+'" aria-label="Faktiskt '+esc(c.n)+'">'+
-        '<span class="num'+(kv<0?' bad':'')+'">'+kr(kv)+'</span>'+
+        '<span class="num'+(kv!=null&&kv<0?' bad':'')+'">'+(kv==null?'—':kr(kv))+'</span>'+
         '<button class="x" type="button" data-act="delcat" data-i="'+i+'" aria-label="Ta bort">×</button></div>';
     });
     h+='<div class="fin-add"><input type="text" id="fin-name" placeholder="Kategori, t.ex. Boende" aria-label="Kategori"><input type="number" id="fin-budget" placeholder="Budget kr" aria-label="Budget kr"><button class="btn" type="button" data-act="addcat">Lägg till</button></div>';
@@ -775,7 +775,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     root.addEventListener('change',function(e){
       var t=e.target, k=t.getAttribute('data-k'), i=+t.getAttribute('data-i'), v=t.value;
       if(k==='income'){ FIN.income=parseFloat(v)||null; }
-      else if(k==='cb'){ FIN.cats[i].b=parseFloat(v)||0; }
+      else if(k==='cb'){ FIN.cats[i].b=(v===''?null:parseFloat(v)); }
       else if(k==='ca'){ FIN.cats[i].a=parseFloat(v)||0; }
       else if(k==='sg'){ FIN.savings[i].goal=parseFloat(v)||null; }
       else if(k==='ss'){ FIN.savings[i].saved=parseFloat(v)||null; }
@@ -788,7 +788,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var act=btn.getAttribute('data-act'), i=+btn.getAttribute('data-i');
       if(act==='addcat'){
         var n=root.querySelector('#fin-name').value.trim(); if(!n) return;
-        FIN.cats.push({n:n, b:parseFloat(root.querySelector('#fin-budget').value)||0, a:0});
+        var bv=root.querySelector('#fin-budget').value; FIN.cats.push({n:n, b:(bv===''?null:parseFloat(bv)), a:0});
       } else if(act==='delcat'){ FIN.cats.splice(i,1); }
       else if(act==='addsav'){
         var sn=root.querySelector('#fin-sname').value.trim(); if(!sn) return;
