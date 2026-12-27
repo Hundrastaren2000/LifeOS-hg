@@ -235,7 +235,8 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
   #calBody .month,#calBody .year{flex:1 1 0;min-height:0;overflow-y:auto;align-content:start;padding-right:4px}
   #calBody .cell{aspect-ratio:auto;min-height:clamp(64px,10vh,96px)}
   #card-kal .addrow{flex:0 0 auto}
-.home-view #card-kal{cursor:pointer;min-height:min(74vh,760px)}
+.home-view #card-kal{cursor:pointer;min-height:min(74vh,760px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.home-view #card-kal:hover,.home-view #card-kal:focus-visible{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 0 40px rgba(139,92,246,.25);outline:none}
 .home-view #card-kal .addrow,.home-view #card-kal .notes,.home-view #card-kal .catpick,.home-view #l-kal{display:none}
 .home-view #calBody .cell{min-height:clamp(84px,13vh,130px)}
   .bodycard{height:auto;align-self:stretch;min-height:0}
