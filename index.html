@@ -439,7 +439,8 @@ body:not(.home-view) #right{padding-top:12px}
 .kr-charts small{font-size:11px}
 .kr-charts > div{display:flex;flex-direction:column;min-width:0}
 .kr-charts > div > small{display:block;text-align:center;margin-bottom:6px}
-.kr-charts .sp{margin-top:0;height:64px}
+.kr-charts .sp{margin-top:0;height:64px;border-bottom:1px dashed rgba(196,181,253,.28)}
+.sp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:4px;text-align:center;font-size:10px;color:var(--muted)}
 .kr-apple{margin-top:18px;border:1px dashed var(--line2);border-radius:14px;padding:12px 14px}
 .kr-apple .row{font-size:13px}
 .kr-wbig{margin-top:18px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:rgba(20,16,36,.6)}
@@ -586,8 +587,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
         </details>
         <div class="kr-charts">
           <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
-          <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div></div>
-          <div><small class="muted">Sömn, senaste 7 dagarna</small><div class="sp" id="kr-sbars"></div></div>
+          <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div><div class="sp-days" id="kr-kdays"></div></div>
+          <div><small class="muted">Sömn, senaste 7 dagarna</small><div class="sp" id="kr-sbars"></div><div class="sp-days" id="kr-sdays"></div></div>
         </div>
         <div class="kr-free" id="kr-free"></div>
         <div class="kr-apple"><b>Apple Hälsa</b> <span class="muted">Kopplas in senare. Tills dess visas manuellt inlagda värden.</span><div id="kr-apple-list"></div></div>
@@ -1519,6 +1520,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('kr-kbars').innerHTML = bars(kv,300,56);
     barLabels($('kr-kbars'), kv, function(v){ return Math.round(v); });
     $('kr-sbars').innerHTML = bars(sv,300,56);
+    var WD=['sön','mån','tis','ons','tors','fre','lör'];
+    var dayRow=function(id){ var el=$(id); if(!el) return; el.innerHTML=days.map(function(k){ var p=k.split('-'); return '<span>'+WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()]+'</span>'; }).join(''); };
+    dayRow('kr-kdays'); dayRow('kr-sdays');
     barLabels($('kr-sbars'), sv, function(v){ return (Math.round(v*10)/10)+' h'; });
     var ap=sorted.filter(function(e){ return (e.steps!==undefined&&e.steps!=='') || (e.sleep!==undefined&&e.sleep!=='') || (e.hr!==undefined&&e.hr!=='') }).slice(-5).reverse();
     $('kr-apple-list').innerHTML = ap.length ? ap.map(function(e){ return '<div class="row">'+shortDate(e.d)+' · '+(e.steps?e.steps+' steg':'')+(e.sleep?' · sömn '+e.sleep+' h':'')+(e.hr?' · puls '+e.hr:'')+'</div>' }).join('') : '<div class="muted">Inga värden inlagda än.</div>';
