@@ -224,6 +224,9 @@ html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,2
 .kr-wlab{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .kr-wlab span{color:var(--text)}
 #kr-wchart svg{width:100%;height:200px;display:block}
+.bwbox{grid-column:1/-1}
+.bwbox .kr-wlab{font-size:11px;margin-bottom:4px}
+#b-wchart svg{width:100%;height:120px;display:block}
 @media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals,.kr-hub{grid-template-columns:1fr}.kr-center{display:none}}
 .kr-hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:440px}
 .kr-center{position:relative;min-height:440px}
@@ -346,7 +349,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       <div class="figure">
         <svg viewBox="0 0 200 420" aria-hidden="true"></svg>
       </div>
-      <div class="bgraph"><div><small>Vikt</small><div class="sp" id="bspark"></div></div><div><small>Kcal, senaste 7 dagarna</small><div class="sp" id="bbars"></div></div></div>
+      <div class="bgraph"><div class="bwbox"><small>Vikt och planerad resa</small><div class="kr-wlab" id="b-wlab"></div><div id="b-wchart"></div></div><div><small>Kcal, senaste 7 dagarna</small><div class="sp" id="bbars"></div></div></div>
       <div class="bstats"><div><b id="bs-kg">—</b><span>Vikt</span></div><div><b id="bs-kcal">—</b><span>Kcal idag</span></div><div><b id="bs-steps">—</b><span>Steg senast</span></div></div>
       <div class="hint">Dra i figuren för att snurra den. Tryck för att registrera kost, träning, Apple Hälsa och vikt</div>
     </aside>
@@ -686,8 +689,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('bs-kcal').textContent = tk.length ? tk.reduce(function(s,e){return s+(+e.kcal||0)},0) : '—';
     var sp=BODY.log.filter(function(e){return e.steps!==undefined&&e.steps!==''}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0})[0];
     $('bs-steps').textContent = sp ? (+sp.steps).toLocaleString('sv-SE') : '—';
-    var wser=BODY.log.filter(function(e){return e.kg!==undefined&&e.kg!==''}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).map(function(e){return +e.kg});
-    $('bspark').innerHTML=spark(wser,200,56);
     var days=[]; for(var di=6;di>=0;di--){ var dd=new Date(today); dd.setDate(today.getDate()-di); days.push(key(dd)); }
     var kv=days.map(function(k){ return BODY.log.filter(function(e){return e.d===k}).reduce(function(s,e){return s+(+e.kcal||0)},0) });
     $('bbars').innerHTML=bars(kv,200,56);
@@ -770,8 +771,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var ap=sorted.filter(function(e){ return (e.steps!==undefined&&e.steps!=='') || (e.sleep!==undefined&&e.sleep!=='') || (e.hr!==undefined&&e.hr!=='') }).slice(-5).reverse();
     $('kr-apple-list').innerHTML = ap.length ? ap.map(function(e){ return '<div class="row">'+shortDate(e.d)+' · '+(e.steps?e.steps+' steg':'')+(e.sleep?' · sömn '+e.sleep+' h':'')+(e.hr?' · puls '+e.hr:'')+'</div>' }).join('') : '<div class="muted">Inga värden inlagda än.</div>';
   }
-  function renderWeightChart(){
-    var box=$('kr-wchart'), lab=$('kr-wlab'); if(!box) return;
+  function renderWeightChart(){ drawWeight('kr-wchart','kr-wlab'); drawWeight('b-wchart','b-wlab'); }
+  function drawWeight(boxId,labId){
+    var box=$(boxId), lab=$(labId); if(!box||!lab) return;
     var G=BODY.goals||{};
     var pts=BODY.log.filter(function(e){return e.kg!==undefined&&e.kg!==''}).map(function(e){return {d:e.d, v:+e.kg}}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
     var toDay=function(s){ var p=s.split('-'); return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000; };
