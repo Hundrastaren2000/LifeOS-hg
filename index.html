@@ -648,7 +648,15 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var rows=BODY.log.filter(function(e){return e[field]!==undefined && e[field]!==''})
       .slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}).slice(0,6);
     if(!rows.length){ box.appendChild(el('div','muted','Inget inlagt än.')); return; }
-    rows.forEach(function(e){ box.appendChild(el('div','row', shortDate(e.d)+' · '+fmt(e))) });
+    rows.forEach(function(e){
+      var r=el('div','row', shortDate(e.d)+' · '+fmt(e));
+      var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort');
+      x.addEventListener('click',function(){
+        var i=BODY.log.indexOf(e);
+        if(i>-1){ BODY.log.splice(i,1); save('body'); renderAll(); }
+      });
+      r.appendChild(x); box.appendChild(r);
+    });
   }
   function renderBody(){
     bodyList('b-kost-list','kcal', function(e){ return e.kcal+' kcal'+(e.prot!==undefined&&e.prot!==''?' · '+e.prot+' g protein':'') });
