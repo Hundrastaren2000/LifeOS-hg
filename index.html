@@ -381,6 +381,11 @@ body:not(.home-view) #right{padding-top:12px}
 .kbx .g{font-size:11px;color:var(--muted)}
 .kbx .mini{display:flex;align-items:center;gap:12px}
 .kr-goalsbox{margin-top:16px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:rgba(20,16,36,.6)}
+.kr-goalsbox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+.kr-goalsbox summary::-webkit-details-marker{display:none}
+.kr-goalsbox[open] summary{margin-bottom:10px}
+.kr-free{margin-top:16px}
+.kr-free .board{height:520px;min-height:0}
 
 /* Body dialog */
 dialog{background:var(--panel2);color:var(--text);border:1px solid var(--accent);border-radius:18px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 0 60px rgba(139,92,246,.25)}
@@ -441,8 +446,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
           <div class="kr-center"><div class="kr-bg"><div class="figure"><svg viewBox="0 0 200 420" aria-hidden="true"></svg></div></div></div>
           <div class="kr-col" id="kr-right"></div>
         </div>
-        <div class="kr-goalsbox">
-          <b>Mål</b>
+        <details class="kr-goalsbox">
+          <summary><b>Mål</b> <span class="muted">Tryck för att öppna</span></summary>
           <div class="kr-goals">
             <label>Kcal-mål<input type="number" id="g-kcal"></label>
             <label>Protein-mål (g)<input type="number" id="g-prot"></label>
@@ -454,12 +459,13 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
             <label>Målvikt (kg)<input type="number" step="0.1" id="g-targetkg"></label>
             <label>Måldatum<input type="date" id="g-targetdate"></label>
           </div>
-        </div>
+        </details>
         <div class="kr-charts">
           <div><small class="muted">Vikt</small><div class="sp" id="kr-wspark"></div></div>
           <div><small class="muted">Kcal, senaste 7 dagarna</small><div class="sp" id="kr-kbars"></div></div>
           <div><small class="muted">Sömn, senaste 7 dagarna</small><div class="sp" id="kr-sbars"></div></div>
         </div>
+        <div class="kr-free" id="kr-free"></div>
         <div class="kr-apple"><b>Apple Hälsa</b> <span class="muted">Kopplas in senare. Tills dess visas manuellt inlagda värden.</span><div id="kr-apple-list"></div></div>
       </section>
     </div>
@@ -571,7 +577,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   var DATA={};
   LISTS.forEach(function(id){DATA[id]=store.get('lifeos-'+id,[])});
   var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[],savings:[]});
-  var BOARD_CATS=['kal','yr','job','stu','soc','mal','dagfree'];
+  var BOARD_CATS=['kal','yr','job','stu','soc','mal','dagfree','kropp'];
   var BOARD=store.get('lifeos-board',{});
   function saveBoard(){ store.set('lifeos-board',BOARD); }
   BOARD_CATS.forEach(function(c){
@@ -1611,6 +1617,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   initGoals();
   $('kr-reg').addEventListener('click',openHub);
   var statusRow=document.querySelector('.status'); if(statusRow && $('backbar')) statusRow.insertBefore($('backbar'), statusRow.querySelector('.hsave'));
+  var krFree=$('kr-free'); if(krFree) krFree.appendChild(freeBoardEl('kropp'));
   renderAll();
   var lastView=store.get('lifeos-view',null);
   showCard(lastView && (lastView==='kropp' || TILES.indexOf(lastView)>=0) ? lastView : null);
