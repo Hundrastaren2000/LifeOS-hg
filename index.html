@@ -1588,7 +1588,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var nm=store.get('lifeos-name','');
     var g = h<5 ? 'Natt' : h<7 ? 'Gryning' : h<11 ? 'Morgon' : h<17 ? 'Dag' : h<22 ? 'Kväll' : 'Natt';
     $('skyTime').textContent = now.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
-    $('skyDate').textContent = now.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
+    $('skyDate').textContent = now.toLocaleDateString('sv-SE',{weekday:'long'});
     $('sideName').textContent = nm;
     checkReminders(now);
   }
