@@ -78,6 +78,29 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .pickc{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
 .pickc[aria-pressed="true"]{background:rgba(139,92,246,.3);border-color:var(--accent);color:#fff}
 .item.linked{border-left:2px solid var(--accent);padding-left:8px;opacity:.9}
+.fin-top{display:flex;gap:28px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.fin-ring{position:relative;width:170px;height:170px;flex:0 0 170px}
+.fin-ring svg{position:absolute;left:0;top:0}
+.fin-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.fin-center b{font-size:20px;font-variant-numeric:tabular-nums}
+.fin-center span{font-size:11px;color:var(--muted)}
+.fin-facts{flex:1;min-width:240px}
+.fin-fact{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.fin-fact b{color:var(--text);font-variant-numeric:tabular-nums}
+.fin-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fin-row input{max-width:160px;text-align:right}
+.fin-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:20px 0 6px}
+.fin-tbl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 28px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fin-hd{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line2)}
+.fin-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.fin-tbl input{width:100%;box-sizing:border-box;text-align:right;font-variant-numeric:tabular-nums}
+.fin-bar{height:4px;background:#0b0917;border-radius:999px;margin-top:6px;overflow:hidden}
+.fin-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#c4b5fd)}
+.fin-alloc{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;font-size:14px}
+.fin-alloc b{font-variant-numeric:tabular-nums}
+.fin-add{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.fin-add input{flex:1 1 160px;min-width:0}
+.bad{color:#f87171 !important}
 .addrow input[type=time]{flex:0 0 120px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
 .notes{width:100%;min-height:90px;margin-top:14px;background:#0b0917;border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:10px 12px;font:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
@@ -322,23 +345,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
       <section class="card wide" data-cat="eko" hidden>
         <div class="ch"><h3><span class="ico">$</span>Ekonomi &amp; budget</h3></div>
-        <div class="fin-grid">
-          <div>
-            <div class="kv"><span>Inkomst per månad (kr)</span><input class="money" type="number" id="fin-income" aria-label="Inkomst per månad"></div>
-            <div id="fin-cats"></div>
-            <div class="addrow" style="margin-top:12px">
-              <input type="text" id="fin-name" placeholder="Kategori, t.ex. Boende" aria-label="Kategori">
-              <input type="number" id="fin-budget" placeholder="Budget kr" aria-label="Budget" style="max-width:150px">
-              <button class="btn" id="fin-add" type="button">Lägg till</button>
-            </div>
-            <div class="kv"><span>Kvar efter utgifter</span><span id="fin-left">—</span></div>
-          </div>
-          <div>
-            <div class="kv"><span>Sparat (€)</span><input class="money" type="number" id="fin-saved" aria-label="Sparat"></div>
-            <div class="kv"><span>Mål (€)</span><input class="money" type="number" id="fin-target" aria-label="Sparmål"></div>
-            <div class="bar"><i id="fin-sbar" style="width:0%"></i></div>
-          </div>
-        </div>
+        <div id="fin-root"></div>
       </section>
       <section class="card wide" data-cat="kropp" hidden>
         <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><button class="btn" id="kr-reg" type="button">Registrera</button></div>
@@ -468,7 +475,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   var TILES=['kal','stu','job','dag','mal','soc','eko','yr'];
   var DATA={};
   LISTS.forEach(function(id){DATA[id]=store.get('lifeos-'+id,[])});
-  var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[]});
+  var FIN=store.get('lifeos-fin',{income:null,saved:null,target:null,cats:[],savings:[]});
+  if(!FIN.savings) FIN.savings=[];
   var BODY=store.get('lifeos-body',{log:[]});
   var cur=null, calMode='week', cursor=new Date(today);
   function save(k){
@@ -707,31 +715,90 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
 
   // Finance
+  function kr(n){ return (Math.round(+n||0)).toLocaleString('sv-SE')+' kr'; }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function finFact(label,val,bad){ return '<div class="fin-fact"><span>'+label+'</span><b'+(bad?' class="bad"':'')+'>'+val+'</b></div>'; }
   function renderFin(){
-    $('fin-income').value = FIN.income==null?'':FIN.income;
-    $('fin-saved').value = FIN.saved==null?'':FIN.saved;
-    $('fin-target').value = FIN.target==null?'':FIN.target;
-    var box=$('fin-cats'); box.innerHTML='';
-    FIN.cats.forEach(function(c,i){
-      var row=el('div','kv');
-      row.appendChild(el('span',null,c.n));
-      var b=el('input','money'); b.type='number'; b.value=c.b==null?'':c.b; b.setAttribute('aria-label',c.n+' budget');
-      var a=el('input','money'); a.type='number'; a.value=c.a==null?'':c.a; a.setAttribute('aria-label',c.n+' faktiskt');
-      b.addEventListener('change',function(){ FIN.cats[i].b=parseFloat(b.value)||0; save('fin'); renderAll(); });
-      a.addEventListener('change',function(){ FIN.cats[i].a=parseFloat(a.value)||0; save('fin'); renderAll(); });
-      var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort');
-      x.addEventListener('click',function(){ FIN.cats.splice(i,1); save('fin'); renderAll(); });
-      row.appendChild(b); row.appendChild(a); row.appendChild(x);
-      box.appendChild(row);
-    });
+    var root=$('fin-root'); if(!root) return;
+    // Förifyllda sparkategorier med namn från din lista, utan belopp
+    if(!FIN.savings.length && !FIN.seededSavings){
+      ['Buffert','Reservkonto','Resa','Investeringar / krypto'].forEach(function(n){ FIN.savings.push({n:n, goal:null, saved:null, m:null}); });
+      FIN.seededSavings=true; save('fin');
+    }
+    var inc=+FIN.income||0;
     var spent=FIN.cats.reduce(function(s,c){return s+(+c.a||0)},0);
-    var inc=+FIN.income||0; var left=inc-spent;
-    $('fin-left').textContent = inc ? left.toLocaleString('sv-SE')+' kr' : '—';
-    $('fin-left').style.color = left<0?'var(--bad)':'var(--good)';
-    var tg=+FIN.target||0, sv=+FIN.saved||0;
-    $('fin-sbar').style.width = tg ? Math.min(100, sv/tg*100)+'%' : '0%';
+    var budget=FIN.cats.reduce(function(s,c){return s+(+c.b||0)},0);
+    var left=inc-spent;
+    var alloc=FIN.savings.reduce(function(s,c){return s+(+c.m||0)},0);
+    var notAlloc=left-alloc;
+    var spentPct = inc ? Math.min(100, spent/inc*100) : 0;
+    var h='';
+    h+='<div class="fin-row"><span>Inkomst per månad</span><input class="money" type="number" data-k="income" value="'+(FIN.income==null?'':FIN.income)+'" aria-label="Inkomst per månad (kr)"></div>';
+    h+='<div class="fin-top">';
+    h+='<div class="fin-ring">'+ring(spentPct,170,14,left<0?'#f87171':'#8b5cf6')+'<div class="fin-center"><b class="'+(left<0?'bad':'')+'">'+(inc?kr(left):'—')+'</b><span>kvar efter utgifter</span></div></div>';
+    h+='<div class="fin-facts">';
+    h+=finFact('Inkomst', inc?kr(inc):'—');
+    h+=finFact('Utgifter, faktiskt', kr(spent));
+    h+=finFact('Budget totalt', kr(budget));
+    h+=finFact('Fördelat till sparande', kr(alloc));
+    h+=finFact('Kvar att fördela', inc?kr(notAlloc):'—', notAlloc<0);
+    h+='</div></div>';
+    // Utgifter
+    h+='<h4 class="fin-h">Utgifter</h4>';
+    h+='<div class="fin-tbl fin-hd"><span>Kategori</span><span class="num">Budget</span><span class="num">Faktiskt</span><span class="num">Kvar</span><span></span></div>';
+    FIN.cats.forEach(function(c,i){
+      var kv=(+c.b||0)-(+c.a||0);
+      h+='<div class="fin-tbl"><span>'+esc(c.n)+'</span>'+
+        '<input type="number" data-k="cb" data-i="'+i+'" value="'+(c.b==null?'':c.b)+'" aria-label="Budget '+esc(c.n)+'">'+
+        '<input type="number" data-k="ca" data-i="'+i+'" value="'+(c.a==null?'':c.a)+'" aria-label="Faktiskt '+esc(c.n)+'">'+
+        '<span class="num'+(kv<0?' bad':'')+'">'+kr(kv)+'</span>'+
+        '<button class="x" type="button" data-act="delcat" data-i="'+i+'" aria-label="Ta bort">×</button></div>';
+    });
+    h+='<div class="fin-add"><input type="text" id="fin-name" placeholder="Kategori, t.ex. Boende" aria-label="Kategori"><input type="number" id="fin-budget" placeholder="Budget kr" aria-label="Budget kr"><button class="btn" type="button" data-act="addcat">Lägg till</button></div>';
+    // Sparande och fördelning
+    h+='<h4 class="fin-h">Sparande</h4>';
+    h+='<div class="fin-tbl fin-hd"><span>Sparkategori</span><span class="num">Mål</span><span class="num">Sparat</span><span class="num">Per månad</span><span></span></div>';
+    FIN.savings.forEach(function(sv,i){
+      var p = sv.goal ? Math.min(100,(+sv.saved||0)/sv.goal*100) : 0;
+      h+='<div class="fin-tbl"><span>'+esc(sv.n)+'<div class="fin-bar"><i style="width:'+p.toFixed(0)+'%"></i></div></span>'+
+        '<input type="number" data-k="sg" data-i="'+i+'" value="'+(sv.goal==null?'':sv.goal)+'" aria-label="Mål '+esc(sv.n)+'">'+
+        '<input type="number" data-k="ss" data-i="'+i+'" value="'+(sv.saved==null?'':sv.saved)+'" aria-label="Sparat '+esc(sv.n)+'">'+
+        '<input type="number" data-k="sm" data-i="'+i+'" value="'+(sv.m==null?'':sv.m)+'" aria-label="Per månad till '+esc(sv.n)+'">'+
+        '<button class="x" type="button" data-act="delsav" data-i="'+i+'" aria-label="Ta bort">×</button></div>';
+    });
+    h+='<div class="fin-alloc'+(notAlloc<0?' bad':'')+'"><span>'+(notAlloc<0?'Du har fördelat mer än vad som är kvar':'Kvar att fördela denna månad')+'</span><b>'+(inc?kr(notAlloc):'—')+'</b></div>';
+    h+='<div class="fin-add"><input type="text" id="fin-sname" placeholder="Ny sparkategori" aria-label="Ny sparkategori"><button class="btn" type="button" data-act="addsav">Lägg till</button></div>';
+    root.innerHTML=h;
   }
-
+  function bindFin(){
+    var root=$('fin-root'); if(!root) return;
+    root.addEventListener('change',function(e){
+      var t=e.target, k=t.getAttribute('data-k'), i=+t.getAttribute('data-i'), v=t.value;
+      if(k==='income'){ FIN.income=parseFloat(v)||null; }
+      else if(k==='cb'){ FIN.cats[i].b=parseFloat(v)||0; }
+      else if(k==='ca'){ FIN.cats[i].a=parseFloat(v)||0; }
+      else if(k==='sg'){ FIN.savings[i].goal=parseFloat(v)||null; }
+      else if(k==='ss'){ FIN.savings[i].saved=parseFloat(v)||null; }
+      else if(k==='sm'){ FIN.savings[i].m=parseFloat(v)||null; }
+      else return;
+      save('fin'); renderAll();
+    });
+    root.addEventListener('click',function(e){
+      var btn=e.target.closest('[data-act]'); if(!btn) return;
+      var act=btn.getAttribute('data-act'), i=+btn.getAttribute('data-i');
+      if(act==='addcat'){
+        var n=root.querySelector('#fin-name').value.trim(); if(!n) return;
+        FIN.cats.push({n:n, b:parseFloat(root.querySelector('#fin-budget').value)||0, a:0});
+      } else if(act==='delcat'){ FIN.cats.splice(i,1); }
+      else if(act==='addsav'){
+        var sn=root.querySelector('#fin-sname').value.trim(); if(!sn) return;
+        FIN.savings.push({n:sn, goal:null, saved:null, m:null});
+      } else if(act==='delsav'){ FIN.savings.splice(i,1); }
+      else return;
+      save('fin'); renderAll();
+    });
+  }
+  bindFin();
   // Body
   function bodyAdd(obj){ obj.d=obj.d||TODAY; BODY.log.push(obj); save('body'); renderAll(); }
   function bodyList(boxId, field, fmt){
@@ -1047,15 +1114,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   });
   $('back').addEventListener('click',function(){ showCard(null) });
 
-  $('fin-income').addEventListener('change',function(){ FIN.income=parseFloat(this.value)||null; save('fin'); renderAll(); });
-  $('fin-saved').addEventListener('change',function(){ FIN.saved=parseFloat(this.value)||null; save('fin'); renderAll(); });
-  $('fin-target').addEventListener('change',function(){ FIN.target=parseFloat(this.value)||null; save('fin'); renderAll(); });
-  $('fin-add').addEventListener('click',function(){
-    var n=$('fin-name').value.trim(); if(!n) return;
-    FIN.cats.push({n:n, b:parseFloat($('fin-budget').value)||0, a:0});
-    $('fin-name').value=''; $('fin-budget').value='';
-    save('fin'); renderAll();
-  });
 
   $('b-kost-add').addEventListener('click',function(){
     var k=$('b-kcal').value, p=$('b-prot').value; if(k===''&&p==='') return;
