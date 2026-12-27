@@ -78,6 +78,13 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 .pickc{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer}
 .pickc[aria-pressed="true"]{background:rgba(139,92,246,.3);border-color:var(--accent);color:#fff}
 .item.linked{border-left:2px solid var(--accent);padding-left:8px;opacity:.9}
+.addrow input[type=time]{flex:0 0 120px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.notes{width:100%;min-height:90px;margin-top:14px;background:#0b0917;border:1px solid var(--line2);border-radius:12px;color:var(--text);padding:10px 12px;font:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
+.grouphead{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:12px 0 4px}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:rgba(20,16,36,.96);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s;max-width:320px}
+.toast.out{opacity:0}
 .item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line);font-size:14px;border-radius:10px}
 .item:last-child{border-bottom:0}
 .item:hover{background:rgba(139,92,246,.06)}
@@ -555,8 +562,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var o1=el('option',null,'Lista'); o1.value='list';
     var o2=el('option',null,'Notis'); o2.value='note';
     k.appendChild(o1); k.appendChild(o2);
+    var tm=el('input'); tm.type='time'; tm.id='tm-'+id; tm.setAttribute('aria-label','Tid');
+    var dl=el('label','chk'); var dlc=el('input'); dlc.type='checkbox'; dlc.id='dl-'+id; dl.appendChild(dlc); dl.appendChild(document.createTextNode(' Deadline'));
+    var rm=el('label','chk'); var rmc=el('input'); rmc.type='checkbox'; rmc.id='rm-'+id; rm.appendChild(rmc); rm.appendChild(document.createTextNode(' Påminn'));
     var b=el('button','btn','Lägg till'); b.type='button'; b.setAttribute('data-add',id);
-    form.appendChild(t); form.appendChild(d); form.appendChild(k); form.appendChild(b);
+    form.appendChild(t); form.appendChild(d); form.appendChild(tm); form.appendChild(k); form.appendChild(dl); form.appendChild(rm); form.appendChild(b);
     sec.appendChild(form);
     if(id==='dag'||id==='mal'){
       var pick=el('div','catpick'); pick.appendChild(el('span',null,'Visa också i:'));
@@ -564,18 +574,26 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       sec.appendChild(pick);
     }
     var list=el('div'); list.id='l-'+id; sec.appendChild(list);
+    var nt=el('textarea','notes'); nt.id='n-'+id; nt.placeholder='Anteckningar till dig själv'; nt.setAttribute('aria-label','Anteckningar'); nt.value=store.get('lifeos-note-'+id,''); nt.addEventListener('input',function(){ store.set('lifeos-note-'+id, nt.value); }); sec.appendChild(nt);
     $('cards').appendChild(sec);
     t.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addEntry(id); } });
   }
   function addEntry(id){
     var t=$('t-'+id), v=t.value.trim(); if(!v) return;
     var cats=[].map.call(document.querySelectorAll('#card-'+id+' .pickc[aria-pressed="true"]'),function(b){return b.getAttribute('data-pick')});
-    var item={t:v, d:$('d-'+id).value||'', k:$('k-'+id).value, done:false};
+    var item={t:v, d:$('d-'+id).value||'', tm:$('tm-'+id).value||'', dl:$('dl-'+id).checked, k:$('k-'+id).value, done:false};
+    if($('rm-'+id).checked){
+      if(item.d && item.tm){ item.rm=true; if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }
+      else showToast('Påminnelse kräver både datum och tid');
+    }
     if(cats.length) item.c=cats;
     DATA[id].unshift(item);
-    t.value=''; $('d-'+id).value='';
+    t.value=''; $('d-'+id).value=''; $('tm-'+id).value=''; $('dl-'+id).checked=false; $('rm-'+id).checked=false;
     [].forEach.call(document.querySelectorAll('#card-'+id+' .pickc'),function(b){ b.setAttribute('aria-pressed','false'); });
     save(id); renderAll();
+  }
+  function when(e){
+    return (e.d? shortDate(e.d)+(e.tm?' '+e.tm:'')+' · ' : '') + (e.dl? 'Deadline · ' : '') + (e.rm? 'Påminnelse · ' : '');
   }
   function linkedInto(id){
     var out=[];
@@ -587,6 +605,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     box.innerHTML='';
     var arr=DATA[id], lk=linkedInto(id);
     if(!arr.length && !lk.length){ box.appendChild(el('div','muted','Inget tillagt än. Skriv något ovan.')); return; }
+    if(id==='dag' && lk.length && arr.length) box.appendChild(el('div','grouphead','2do'));
     sortEntries(arr).forEach(function(o){
       var e=o.e, i=o.i;
       var row=el('div','item');
@@ -599,14 +618,16 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var tx=el('span',null,e.t); if(e.done) tx.style.textDecoration='line-through';
       left.appendChild(tx);
       var also=(e.c&&e.c.length)? ' · också i '+e.c.map(function(c){return TITLE[c]}).join(', ') : '';
-      var meta=el('span','muted',(e.d?shortDate(e.d)+' · ':'')+(e.k==='note'?'Notis':'Lista')+also);
+      var meta=el('span','muted',when(e)+(e.k==='note'?'Notis':'Lista')+also);
       var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort');
       x.addEventListener('click',function(){ DATA[id].splice(i,1); save(id); renderAll(); });
       row.appendChild(left); row.appendChild(meta); row.appendChild(x);
       box.appendChild(row);
     });
+    var lastSrc=null;
     lk.forEach(function(o){
       var e=o.e;
+      if(o.src!==lastSrc){ lastSrc=o.src; box.appendChild(el('div','grouphead',TITLE[o.src])); }
       var row=el('div','item linked');
       var left=el('span'); left.style.display='flex'; left.style.gap='10px'; left.style.alignItems='center';
       if(e.k!=='note'){
@@ -616,7 +637,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       }
       var tx=el('span',null,e.t); if(e.done) tx.style.textDecoration='line-through';
       left.appendChild(tx);
-      var meta=el('span','muted',(e.d?shortDate(e.d)+' · ':'')+'från '+TITLE[o.src]);
+      var meta=el('span','muted',when(e)+'från '+TITLE[o.src]);
       var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Ta bort från den här kategorin'); x.title='Ta bort härifrån';
       x.addEventListener('click',function(){ e.c=e.c.filter(function(c){return c!==id}); if(!e.c.length) delete e.c; save(o.src); renderAll(); });
       row.appendChild(left); row.appendChild(meta); row.appendChild(x);
@@ -949,6 +970,28 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   }
 
   // Init
+  function showToast(msg){
+    var box=$('toasts'); if(!box){ box=el('div'); box.id='toasts'; document.body.appendChild(box); }
+    var tEl=el('div','toast',msg); box.appendChild(tEl);
+    setTimeout(function(){ tEl.classList.add('out'); setTimeout(function(){ tEl.remove(); },400); },8000);
+  }
+  function checkReminders(now){
+    LISTS.forEach(function(id){
+      var changed=false;
+      DATA[id].forEach(function(e){
+        if(!e.rm || e.alerted || !e.d || !e.tm) return;
+        var at=new Date(e.d+'T'+e.tm+':00');
+        if(now>=at){
+          e.alerted=true; changed=true;
+          if(now-at < 6*3600000){
+            showToast(TITLE[id]+': '+e.t+' · '+e.tm);
+            if('Notification' in window && Notification.permission==='granted') new Notification('Life OS · '+TITLE[id], {body: e.t+' · '+e.tm});
+          }
+        }
+      });
+      if(changed) save(id);
+    });
+  }
   function tick(){
     var now=new Date();
     $('now').textContent=now.toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -957,6 +1000,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var g = h<5 ? 'Natt' : h<7 ? 'Gryning' : h<11 ? 'Morgon' : h<17 ? 'Dag' : h<22 ? 'Kväll' : 'Natt';
     $('greeting').textContent = g;
     $('sideName').textContent = nm;
+    checkReminders(now);
   }
   tick(); setInterval(tick,30000);
   function setTheme(day, code){
