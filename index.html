@@ -1466,7 +1466,11 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       });
     } else {
       var P=[]; o.vals.forEach(function(v,i){ if(v!=null) P.push([L+i*slot+slot/2, Y(v)]); });
-      if(P.length>1) s+='<polyline points="'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+      if(P.length>1){
+        var sd=smoothPath(P), first=P[0], last=P[P.length-1], base=(T+ph).toFixed(1);
+        s+='<path d="'+sd+' L'+last[0].toFixed(1)+' '+base+' L'+first[0].toFixed(1)+' '+base+' Z" fill="rgba(139,92,246,.14)"/>';
+        s+='<path d="'+sd+'" fill="none" stroke="url(#lineGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
       P.forEach(function(p){ s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3" fill="#60a5fa" stroke="#dbeafe" stroke-width="1"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]-7).toFixed(1)+'" text-anchor="middle" font-size="9" fill="#e9e5ff">'+o.label(o.vals[Math.round((p[0]-L-slot/2)/slot)])+'</text>'; });
     }
     o.days.forEach(function(d,i){ s+='<text x="'+(L+i*slot+slot/2).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="#8b8aa3">'+d+'</text>'; });
