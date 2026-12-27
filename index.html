@@ -1307,8 +1307,6 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   $('setClose').addEventListener('click',function(){ $('setdlg').close(); });
 
   LISTS.forEach(buildCard);
-  var lastView=store.get('lifeos-view',null);
-  if(lastView && (lastView==='kropp' || TILES.indexOf(lastView)>=0)) showCard(lastView);
 
   var NAV=[{id:null,label:'Översikt'}].concat(TILES.map(function(id){return {id:id,label:TITLE[id]}})).concat([{id:'kropp',label:'Kropp och hälsa'},{id:'settings',label:'Inställningar'}]);
   var hub=$('hub');
@@ -1449,7 +1447,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
   initGoals();
   $('kr-reg').addEventListener('click',openHub);
   renderAll();
-  showCard(null);
+  var lastView=store.get('lifeos-view',null);
+  showCard(lastView && (lastView==='kropp' || TILES.indexOf(lastView)>=0) ? lastView : null);
 })();
 </script>
 </body>
