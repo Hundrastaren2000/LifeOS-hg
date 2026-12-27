@@ -294,6 +294,11 @@ html.night body{background:radial-gradient(900px 500px at 90% -10%,rgba(139,92,2
 
 /* Kropp och hälsa: egen sida */
 .kropp-view .bodycard{display:none}
+.todocard{display:none;cursor:default}
+.kal-view .todocard{display:flex}
+.kal-view #bodyBtn{display:none}
+.todo-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.todo-list .item{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .kropp-view .layout{grid-template-columns:200px minmax(0,1fr)}
 #right > section[data-cat="kropp"]{overflow:auto!important;display:block}
 .kr-top{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
@@ -421,6 +426,10 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       </section>
     </div>
 
+    <aside class="card bodycard todocard" id="todoCard" aria-label="2DO">
+      <div class="ch"><h3><span class="ico">✓</span>2DO</h3><span class="chip" id="todo-count"></span></div>
+      <div class="todo-list" id="todo-list"></div>
+    </aside>
     <aside class="card bodycard" id="bodyBtn" role="button" tabindex="0" aria-label="Öppna kropp: kost, träning, Apple Hälsa, vikt">
       <div class="ch"><h3><span class="ico">◉</span>Kropp och hälsa</h3><span class="chip">Tryck</span></div>
       <div class="figure">
@@ -600,6 +609,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('backbar').hidden=!id;
     $('catName').textContent=id?TITLE[id]:'';
     document.querySelectorAll('#right [data-cat]').forEach(function(s){ s.hidden = s.getAttribute('data-cat')!==id && !(id===null && s.getAttribute('data-cat')==='kal'); });
+    document.body.classList.toggle('kal-view', id==='kal');
     document.querySelectorAll('.navbtn').forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-nav')||null)===(id||null)); });
     window.scrollTo(0,0);
   }
@@ -1171,7 +1181,23 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
 
   function renderSide(){ /* sidekortet visar klocka och väder */ }
 
+  function renderTodo(){
+    var box=$('todo-list'); if(!box) return;
+    box.innerHTML='';
+    var open=sortEntries(DATA.dag).filter(function(o){ return !o.e.done && o.e.k!=='note'; });
+    $('todo-count').textContent=open.length+' kvar';
+    if(!open.length){ box.appendChild(el('div','muted','Inget kvar att göra.')); return; }
+    open.forEach(function(o){
+      var row=el('div','item'), left=el('span'); left.style.display='flex'; left.style.gap='10px'; left.style.alignItems='center';
+      var cb=el('input'); cb.type='checkbox'; cb.checked=false;
+      cb.addEventListener('change',function(){ DATA.dag[o.i].done=cb.checked; save('dag'); renderAll(); });
+      left.appendChild(cb); left.appendChild(el('span',null,o.e.t));
+      row.appendChild(left); row.appendChild(el('span','muted',when(o.e)));
+      box.appendChild(row);
+    });
+  }
   function renderAll(){
+    renderTodo();
     renderKropp();
     renderWeightChart();
     renderSide();
@@ -1210,7 +1236,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var tiles=$('cats'), cat=tiles && tiles.querySelector('.cat');
     if(!cat) return;
     var wide=window.innerWidth>=1100;
-    var sky=document.querySelector('.sidecard.sky'), body=document.querySelector('.bodycard');
+    var sky=document.querySelector('.sidecard.sky'), body=[document.getElementById('bodyBtn'),document.getElementById('todoCard')].filter(function(x){ return x && getComputedStyle(x).display!=='none'; })[0];
     var topOf=function(x){ return x.getBoundingClientRect().top; };
     if(sky){
       if(wide){ sky.style.marginTop='0px'; sky.style.marginTop=Math.max(0,topOf(cat)-topOf(sky))+'px'; sky.style.height=cat.offsetHeight+'px'; }
