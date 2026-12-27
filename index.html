@@ -445,6 +445,11 @@ body:not(.home-view) #right{padding-top:12px}
 .bwbox{grid-column:1/-1}
 .bwbox .kr-wlab{font-size:11px;margin-bottom:4px}
 .kr-wtop #kr-wchart{margin-top:8px}
+.kr-wtophead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kr-wgoal{text-align:right}
+.kr-wgoal .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+.kr-wgoal .v small{font-size:12px;font-weight:500}
+.kr-wgoal .g{font-size:11px;color:var(--muted)}
 .kr-wtop .kr-wlab{font-size:11px;margin-top:6px;margin-bottom:0}
 @media (max-width:900px){.kr-top,.kr-charts,.kr-rings,.kr-goals,.kr-hub{grid-template-columns:1fr}.kr-center{display:none}}
 .kr-hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:440px}
@@ -1475,7 +1480,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var stepsVal = sp.length ? +sp[sp.length-1].steps : null;
     var stepsPct = (+G.steps>0 && stepsVal!=null) ? stepsVal/(+G.steps)*100 : null;
     $('kr-left').innerHTML = kbox('Kost idag · kcal',kcal,+G.kcal,'kcal')+kbox('Protein idag',prot,+G.prot,'g')+kbox('Kolhydrater idag',carb,+G.carb,'g')+kbox('Fett idag',fat,+G.fat,'g');
-    $('kr-right').innerHTML = '<div class="kbx kr-wtop"><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
+    $('kr-right').innerHTML = '<div class="kbx kr-wtop"><div class="kr-wtophead"><div><small>Vikt</small><div class="v">'+(kg.length? kg[kg.length-1].kg+' <small>kg</small>' : '—')+'</div><div class="g">Senaste mätning</div></div><div class="kr-wgoal"><small>Mål</small><div class="v">'+(G.targetKg!=null&&G.targetKg!==''? G.targetKg+' <small>kg</small>' : '—')+'</div><div class="g">'+(G.targetDate? fmtDay(G.targetDate) : 'inget måldatum')+'</div></div></div><div class="kr-wlab" id="kr-wlab"></div><div id="kr-wchart"></div></div>'+kbox('Träning denna vecka',gym,+G.gym,'pass')+kbox('Steg senast',stepsVal,+G.steps,'steg')+kbox('Sömn senaste natt',sleep,+G.sleep,'h');
     $('kr-wspark').innerHTML = spark(kg.map(function(e){return +e.kg}),300,56);
     var days=[]; for(var i=6;i>=0;i--){ var dd=new Date(today); dd.setDate(today.getDate()-i); days.push(key(dd)); }
     $('kr-kbars').innerHTML = bars(days.map(function(k){return sum(BODY.log.filter(function(e){return e.d===k}),'kcal')}),300,56);
@@ -1672,9 +1677,9 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
       var f2=Math.max(0,Math.min(1,(tDay-toDay(startD))/(toDay(endD)-toDay(startD))));
       expected = sKg+(tKg-sKg)*f2;
     }
-    var parts=['<span>Nu <b>'+(last==null?'—':last.toFixed(1))+' kg</b></span>'];
-    if(tKg!=null) parts.push('<span>Mål <b>'+tKg+' kg</b></span>');
-    if(expected!=null) parts.push('<span>Planerat idag <b>'+expected.toFixed(1)+' kg</b>'+(last!=null? ' ('+((last-expected)>=0?'+':'')+(last-expected).toFixed(1)+')' : '')+'</span>');
+    var parts=[];
+    if(labId!=='kr-wlab'){ parts.push('<span>Nu <b>'+(last==null?'—':last.toFixed(1))+' kg</b></span>'); if(tKg!=null) parts.push('<span>Mål <b>'+tKg+' kg</b></span>'); }
+    if(expected!=null) parts.push('<span>Planerad vikt <b>'+expected.toFixed(1)+' kg</b>'+(last!=null? ' ('+((last-expected)>=0?'+':'')+(last-expected).toFixed(1)+')' : '')+'</span>');
     if(reversed) parts.push('<span class="wwarn">Måldatum ska vara efter startdatum</span>');
     lab.innerHTML = parts.join('');
   }
