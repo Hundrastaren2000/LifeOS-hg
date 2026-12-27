@@ -656,6 +656,7 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     $('catName').textContent=id?TITLE[id]:'';
     document.querySelectorAll('#right [data-cat]').forEach(function(s){ s.hidden = s.getAttribute('data-cat')!==id && !(id===null && s.getAttribute('data-cat')==='kal'); });
     document.body.classList.toggle('kal-view', id==='kal');
+    requestAnimationFrame(function(){ BOARD_CATS.forEach(function(c){ renderBoard(c); }); });
     document.body.classList.toggle('home-view', id===null);
     renderCal();
     if(typeof alignSky==='function') requestAnimationFrame(alignSky);
@@ -714,8 +715,8 @@ dialog::backdrop{background:rgba(5,4,12,.75)}
     var inner=el('div','canvas');
     var maxR=0, maxB=0;
     arr.forEach(function(b){ maxR=Math.max(maxR,b.x+(b.w||230)); maxB=Math.max(maxB,b.y+(b.h||150)); });
-    inner.style.width=Math.max(cv.clientWidth, maxR+320)+'px';
-    inner.style.height=Math.max(cv.clientHeight, maxB+320)+'px';
+    inner.style.width=Math.max(cv.clientWidth*2, maxR+400)+'px';
+    inner.style.height=Math.max(cv.clientHeight*2, maxB+400)+'px';
     cv.appendChild(inner);
     if(!arr.length){ inner.appendChild(el('div','hint','Klicka på + ovan för att skapa en ruta. Dra i rutan för att flytta den och i hörnet för att ändra storlek.')); return; }
     arr.forEach(function(b,i){
